@@ -1,5 +1,7 @@
-# The raw server log stays private: it holds my own IP address and username.
+# The raw server logs stay private: they hold my own IP address and username.
 /auth.log*
+/ufw.log*
+/fail2ban.log*
 
 # Private notes and files that are not part of this project.
 /findings.md
