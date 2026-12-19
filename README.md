@@ -70,15 +70,6 @@ These two screenshots show my first count, like the PDF.
 - **Add a second jail with a day-long window**, such as 20 failures in a day, to catch the slow attackers. My T1110 detection uses the same idea.
 - **Shorten the login grace time** from 120 seconds to 30. A key login does not need more.
 
-## What I would not trust
-
-- **This is one week of one server.** A month could look different.
-- **I first missed three of the four ways sshd logs a failed real-username attempt.** Reviews of my code found 415 lines I was not counting. Every figure here includes them, but the PDF and screenshots do not.
-- **My own failed logins would count as attacks.** None came from my address this week.
-- **The login-after-attacks detection only checks that a login came after the first attack**, not after the fifth.
-- **Times are UTC because my server logs in UTC.** `ssh_report.py` does not read timezone offsets.
-
-The full write-up, with every figure and limit, is in [REPORT.md](REPORT.md). Every Splunk search is in [splunk/searches.spl](splunk/searches.spl). The searches as I ran them, on the first count, are in [screenshots/](screenshots/).
 
 ## How I did it
 
@@ -87,6 +78,8 @@ The full write-up, with every figure and limit, is in [REPORT.md](REPORT.md). Ev
 3. Loaded both logs into Splunk Free and rebuilt the same counts in SPL, so each tool checked the other.
 4. Matched every attacking address against fail2ban's bans and measured each address's busiest 10-minute window.
 5. Wrote the two detections and a made-up break-in log to prove the second one fires.
+
+The full write-up, with every figure and limit, is in [REPORT.md](REPORT.md). Every Splunk search is in [splunk/searches.spl](splunk/searches.spl). The searches as I ran them, on the first count, are in [screenshots/](screenshots/).
 
 ## Running it
 
