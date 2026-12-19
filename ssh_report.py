@@ -67,8 +67,12 @@ with open(LOG, encoding="utf-8", errors="replace") as f:
             username, ip = match.groups()
             ips[ip] += 1
             usernames[username or "(empty)"] += 1
-            hour = line[11:13]
-            if hour.isdigit() and line[13:14] == ":":
+            # ISO puts the hour after the "T"; "Dec  3 07:00:00" puts it at 7.
+            if line[10:11] == "T":
+                hour, colon = line[11:13], line[13:14]
+            else:
+                hour, colon = line[7:9], line[9:10]
+            if hour.isdigit() and hour < "24" and colon == ":":
                 hours[hour] += 1
             else:
                 bad_time += 1

@@ -21,10 +21,10 @@ def report(log):
 
 def test_bad_log_counts():
     out = report(ROOT / "test-logs" / "bad.log")
-    assert "Total lines:                    12" in out
-    assert "Unknown username tried:       3" in out
+    assert "Total lines:                    13" in out
+    assert "Unknown username tried:       4" in out
     assert "Real username, no key:        1" in out
-    assert "Different attacking IPs:      4" in out
+    assert "Different attacking IPs:      5" in out
     assert "Attack lines with a bad time: 1" in out
 
 
@@ -46,17 +46,19 @@ def test_missing_file():
 
 def test_broken_bytes_in_a_username_do_not_crash():
     out = report(ROOT / "test-logs" / "bad.log")
-    assert "Attacks by hour of the day (UTC)" in out
+    assert "caf?" in out
 
 
-def test_older_ubuntu_time_format_still_counts_logins():
-    # bad.log holds one ISO-dated login and one in the older "Dec 13 07:00:00" form.
+def test_older_ubuntu_time_format_still_counts():
+    # bad.log holds a login and an attack in the older "Dec  3 07:00:00" form.
     out = report(ROOT / "test-logs" / "bad.log")
     assert "With a key:                   2" in out
+    assert "Attack lines with a bad time: 1" in out
+    assert "  07:00      1" in out
 
 
 def test_username_cannot_fake_an_attack():
     # bad.log holds a closed connection whose username repeats "Invalid user ... from".
     out = report(ROOT / "test-logs" / "bad.log")
-    assert "Unknown username tried:       3" in out
+    assert "Unknown username tried:       4" in out
     assert "203.0.113.30" not in out
