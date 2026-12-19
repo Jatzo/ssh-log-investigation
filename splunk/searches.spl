@@ -1,0 +1,147 @@
+```The Splunk searches behind REPORT.md and the dashboard.```
+```The logs were uploaded by hand into index main. Every search runs over All time:```
+```the default "Last 24 hours" hides most of the week.```
+```The rex lines match sshd's own words straight after the time and host, as ssh_report.py does,```
+```so a username crafted to look like another line cannot add a match.```
+
+
+```1. Every line of auth.log loaded (35,598, the same as the Python report).```
+index=* source="*auth.log"
+| stats count by index, sourcetype
+
+
+```2. Attacks by kind: 2,962 unknown usernames and 3,939 real usernames with no key.```
+```sshd ends a real-username attempt with one of four phrases, so the rex allows all four.```
+index=* source="*auth.log"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| eval kind=case(isnotnull(src_ip), "Unknown username", isnotnull(real_ip), "Real username, no key")
+| where isnotnull(kind)
+| stats count by kind
+
+
+```3. Different attacking IPs (521).```
+index=* source="*auth.log"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| eval ip=coalesce(src_ip, real_ip)
+| where isnotnull(ip)
+| stats dc(ip) AS different_ips
+
+
+```4. Top 10 attacking IPs, joined to what AbuseIPDB said about each one.```
+```top-ips-abuseipdb.csv is uploaded to Splunk as a lookup file.```
+index=* source="*auth.log"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| eval ip=coalesce(src_ip, real_ip)
+| where isnotnull(ip)
+| stats count by ip
+| sort - count
+| head 10
+| lookup top-ips-abuseipdb.csv ip OUTPUT abuse_confidence reports isp usage_type country
+| table ip count abuse_confidence reports isp usage_type country
+
+
+```5. Top 10 usernames tried. An empty username is shown as "(empty)":```
+```fillnull only fills missing fields, not empty ones.```
+index=* source="*auth.log"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| eval ip=coalesce(src_ip, real_ip), username=coalesce(user, real_user)
+| where isnotnull(ip)
+| eval username=if(isnull(username) OR username="", "(empty)", username)
+| stats count by username
+| sort - count
+| head 10
+
+
+```6. Attacks by hour of the day (UTC). Shown as a column chart.```
+index=* source="*auth.log"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| eval ip=coalesce(src_ip, real_ip)
+| where isnotnull(ip)
+| eval hour=strftime(_time, "%H")
+| stats count by hour
+
+
+```7. Attacks against fail2ban, per IP. For the top 10 attackers this shows how```
+```often fail2ban saw each one and how often it banned it. The kind column shows```
+```that "real username, no key" attackers were never seen at all.```
+index=* (source="*auth.log" OR source="*fail2ban.log")
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| rex "\] (?<f2b_action>Found|Ban|Unban) (?<f2b_ip>\d+\.\d+\.\d+\.\d+)"
+| eval ip=coalesce(src_ip, real_ip, f2b_ip)
+| where isnotnull(ip)
+| eval attack=if(isnotnull(src_ip) OR isnotnull(real_ip), 1, 0)
+| eval seen=if(f2b_action="Found", 1, 0), banned=if(f2b_action="Ban", 1, 0)
+| eval kind=case(isnotnull(src_ip), "Unknown username", isnotnull(real_ip), "Real username, no key")
+| stats sum(attack) AS attack_lines sum(seen) AS seen_by_fail2ban sum(banned) AS bans values(kind) AS kind by ip
+| sort - attack_lines
+| head 10
+
+
+```8. How many attacking IPs fail2ban banned at least once (30 of 521).```
+index=* (source="*auth.log" OR source="*fail2ban.log")
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| rex "\] (?<f2b_action>Found|Ban|Unban) (?<f2b_ip>\d+\.\d+\.\d+\.\d+)"
+| eval ip=coalesce(src_ip, real_ip, f2b_ip)
+| where isnotnull(ip)
+| eval attack=if(isnotnull(src_ip) OR isnotnull(real_ip), 1, 0), banned=if(f2b_action="Ban", 1, 0)
+| stats sum(attack) AS attack_lines sum(banned) AS bans by ip
+| where attack_lines > 0
+| stats count AS attacking_ips count(eval(bans > 0)) AS banned_ips
+
+
+```9. Most attempts any IP made inside 10 minutes, as fail2ban counted them.```
+```fail2ban here bans at 5 within 10 minutes, so an IP whose most is 1 or 2```
+```never gets near a ban however many times it tries in total.```
+index=* source="*fail2ban.log" "Found"
+| rex "\] Found (?<ip>\d+\.\d+\.\d+\.\d+)"
+| where isnotnull(ip)
+| sort 0 _time
+| streamstats time_window=10m count AS in_10_min by ip
+| stats count AS seen max(in_10_min) AS most_in_10_min by ip
+| sort - seen
+| head 10
+
+
+```10. Detection: slow SSH brute force (MITRE ATT&CK T1110, Brute Force).```
+```Flags an IP that makes 20 or more attempts in a day, spread over 6 or more```
+```different hours. That is the pattern fail2ban misses. Bursty attackers that```
+```fail2ban already bans rarely spread over 6 hours.```
+```On my week: 29 rows across 10 IPs.```
+index=* source="*auth.log"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| eval ip=coalesce(src_ip, real_ip), username=coalesce(user, real_user)
+| where isnotnull(ip)
+| eval hour=strftime(_time, "%H")
+| bin _time span=1d
+| stats count AS attempts dc(hour) AS active_hours dc(username) AS usernames_tried by ip _time
+| where attempts >= 20 AND active_hours >= 6
+| eval day=strftime(_time, "%Y-%m-%d")
+| table day ip attempts active_hours usernames_tried
+| sort - attempts
+
+
+```11. Detection: login after attacks (MITRE ATT&CK T1078, Valid Accounts).```
+```Flags an IP that attacked 5 or more times and later logged in. On my real```
+```log it finds nothing. test-logs/breakin.log is uploaded alongside it to```
+```prove it fires: 203.0.113.50 attacks 6 times, then logs in as deploy.```
+```The where line is what keeps my own logins out, since I never attack.```
+index=* (source="*auth.log" OR source="*breakin.log")
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Accepted (?<method>publickey|password) for (?<login_user>\S+) from (?<login_ip>\S+) port"
+| eval ip=coalesce(src_ip, real_ip, login_ip)
+| where isnotnull(ip)
+| eval attack_time=if(isnotnull(src_ip) OR isnotnull(real_ip), _time, null())
+| eval login_time=if(isnotnull(login_ip), _time, null())
+| stats count(attack_time) AS attacks min(attack_time) AS first_attack max(login_time) AS last_login values(login_user) AS logged_in_as values(method) AS method values(source) AS source by ip
+| where attacks >= 5 AND last_login > first_attack
+| eval first_attack=strftime(first_attack, "%Y-%m-%d %H:%M:%S"), last_login=strftime(last_login, "%Y-%m-%d %H:%M:%S")
+| table ip attacks first_attack last_login logged_in_as method source
