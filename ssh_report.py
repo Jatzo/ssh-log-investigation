@@ -17,6 +17,15 @@ if not LOG.is_file():
 INVALID_USER = re.compile(r"Invalid user (.*) from (\S+) port")
 REAL_USER_NO_KEY = re.compile(r"Connection closed by authenticating user (\S+) (\S+) port")
 
+# Logins and defences are matched on sshd's own words straight after the time,
+# host and process name. An attacker picks the username, so a phrase found
+# further along the line could be one they typed.
+SSHD = r"\S+ \S+ sshd\S*: "
+LOGIN_KEY = re.compile(SSHD + "Accepted publickey for ")
+LOGIN_PASSWORD = re.compile(SSHD + "Accepted password for ")
+FAILED_PASSWORD = re.compile(SSHD + "Failed password for ")
+PENALTY = re.compile(SSHD + "srclimit_penalise: ")
+
 total = 0
 
 # Attacks
@@ -57,13 +66,13 @@ with open(LOG, encoding="utf-8", errors="replace") as f:
                 hours[hour] += 1
             else:
                 bad_time += 1
-        elif "Accepted publickey" in line:
+        elif LOGIN_KEY.match(line):
             logged_in_key += 1
-        elif "Accepted password" in line:
+        elif LOGIN_PASSWORD.match(line):
             logged_in_password += 1
-        elif "Failed password" in line:
+        elif FAILED_PASSWORD.match(line):
             failed_password += 1
-        elif "srclimit_penalise" in line:
+        elif PENALTY.match(line):
             if "without attempting authentication" in line:
                 penalty_no_auth += 1
             elif "LoginGraceTime" in line:

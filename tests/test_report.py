@@ -1,0 +1,44 @@
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).parent.parent
+SCRIPT = ROOT / "ssh_report.py"
+
+
+def run(log):
+    # Output goes through a pipe, as it does when the report is saved or piped on.
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), str(log)], capture_output=True
+    )
+
+
+def report(log):
+    result = run(log)
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    return result.stdout.decode("utf-8", errors="replace")
+
+
+def test_bad_log_counts():
+    out = report(ROOT / "test-logs" / "bad.log")
+    assert "Total lines:                    9" in out
+    assert "Unknown username tried:       2" in out
+    assert "Real username, no key:        1" in out
+    assert "Different attacking IPs:      3" in out
+    assert "Attack lines with a bad time: 1" in out
+
+
+def test_username_cannot_fake_a_login():
+    out = report(ROOT / "test-logs" / "bad.log")
+    assert "With a key:                   1" in out
+
+
+def test_empty_log():
+    out = report(ROOT / "test-logs" / "empty.log")
+    assert "No attacks with a readable time." in out
+
+
+def test_missing_file():
+    result = run(ROOT / "nope.log")
+    assert result.returncode == 1
+    assert b"No log file at" in result.stdout
