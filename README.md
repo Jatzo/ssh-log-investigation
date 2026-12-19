@@ -1,6 +1,6 @@
 # ssh-log-investigation
 
-SSH log investigation: a week of attacks on my own server.
+SSH log investigation: a week of attacks on my own server!
 
 `ssh_report.py` reads an Ubuntu `auth.log` and reports who tried to get in, which usernames they tried, at what hour, and the signs that the server's defences worked.
 
