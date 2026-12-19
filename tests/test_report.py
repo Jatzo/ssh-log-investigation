@@ -28,11 +28,6 @@ def test_bad_log_counts():
     assert "Attack lines with a bad time: 1" in out
 
 
-def test_username_cannot_fake_a_login():
-    out = report(ROOT / "test-logs" / "bad.log")
-    assert "With a key:                   2" in out
-
-
 def test_empty_log():
     out = report(ROOT / "test-logs" / "empty.log")
     assert "No attacks with a readable time." in out
@@ -49,8 +44,11 @@ def test_broken_bytes_in_a_username_do_not_crash():
     assert "caf?" in out
 
 
-def test_older_ubuntu_time_format_still_counts():
-    # bad.log holds a login and an attack in the older "Dec  3 07:00:00" form.
+def test_older_time_format_counts_and_a_username_cannot_fake_a_login():
+    # bad.log holds a real ISO login, a real login and an attack in the older
+    # "Dec  3 07:00:00" form, and a closed connection whose username is
+    # "Accepted publickey for root". Two key logins is right: 3 means the fake
+    # one counted, 1 means the older form was missed.
     out = report(ROOT / "test-logs" / "bad.log")
     assert "With a key:                   2" in out
     assert "Attack lines with a bad time: 1" in out

@@ -27,10 +27,10 @@ SSHD = r"(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: "
 INVALID_USER = re.compile(SSHD + r"Invalid user (.*) from (\S+) port")
 REAL_USER_NO_KEY = re.compile(SSHD + r"Connection closed by authenticating user (\S+) (\S+) port")
 
-LOGIN_KEY = re.compile(SSHD + "Accepted publickey for ")
-LOGIN_PASSWORD = re.compile(SSHD + "Accepted password for ")
-FAILED_PASSWORD = re.compile(SSHD + "Failed password for ")
-PENALTY = re.compile(SSHD + "srclimit_penalise: ")
+LOGIN_KEY = re.compile(SSHD + r"Accepted publickey for ")
+LOGIN_PASSWORD = re.compile(SSHD + r"Accepted password for ")
+FAILED_PASSWORD = re.compile(SSHD + r"Failed password for ")
+PENALTY = re.compile(SSHD + r"srclimit_penalise: ")
 
 total = 0
 
