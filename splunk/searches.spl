@@ -145,3 +145,20 @@ index=* (source="*auth.log" OR source="*breakin.log")
 | where attacks >= 5 AND last_login > first_attack
 | eval first_attack=strftime(first_attack, "%Y-%m-%d %H:%M:%S"), last_login=strftime(last_login, "%Y-%m-%d %H:%M:%S")
 | table ip attacks first_attack last_login logged_in_as method source
+
+
+```12. Corrected totals in one row: 6,901 attempts, 2,962 unknown usernames,```
+```3,939 real usernames, 521 attacking IPs and 30 of them banned.```
+```This is the check that Splunk agrees with ssh_report.py after the fix.```
+index=* (source="*auth.log" OR source="*fail2ban.log")
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: Invalid user (?<user>.*) from (?<src_ip>\S+) port"
+| rex "^(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: (?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) authenticating user (?<real_user>\S+) (?<real_ip>\S+) port"
+| rex "\] (?<f2b_action>Found|Ban|Unban) (?<f2b_ip>\d+\.\d+\.\d+\.\d+)"
+| eval ip=coalesce(src_ip, real_ip, f2b_ip)
+| where isnotnull(ip)
+| eval unknown=if(isnotnull(src_ip), 1, 0), real=if(isnotnull(real_ip), 1, 0), banned=if(f2b_action="Ban", 1, 0)
+| stats sum(unknown) AS unknown sum(real) AS real sum(banned) AS bans by ip
+| where unknown + real > 0
+| stats sum(unknown) AS unknown_username sum(real) AS real_username count AS attacking_ips count(eval(bans > 0)) AS banned_ips
+| eval total_attempts = unknown_username + real_username
+| table total_attempts unknown_username real_username attacking_ips banned_ips

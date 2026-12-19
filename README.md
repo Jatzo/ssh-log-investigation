@@ -9,7 +9,9 @@ I run a small Ubuntu server with SSH open to the internet. For one week, 13 to 1
   <img src="images/infographic-light.svg" alt="Infographic: 6,901 SSH attempts from 521 addresses in a week, nobody got in. Attacks by kind, by hour and by username, what kept them out, where fail2ban fell short and the two detections.">
 </picture>
 
-The Splunk dashboard and detection results are in [the Splunk export (PDF)](splunk/dashboard-export.pdf). **The export shows my first count: 6,486 attempts from 410 addresses.** I later found three more ways sshd logs a failed real-username attempt, which brought the totals to the figures here. I have not re-run Splunk with the corrected searches yet.
+The Splunk dashboard and detection results are in [the Splunk export (PDF)](splunk/dashboard-export.pdf). **The export shows my first count: 6,486 attempts from 410 addresses.** I later found three more ways sshd logs a failed real-username attempt, which brought the totals to the figures here. I re-ran the totals in Splunk with the corrected searches and it agrees exactly:
+
+<img src="screenshots/11-corrected-totals.png" alt="Splunk search with the corrected patterns: 6,901 total attempts, 2,962 unknown username, 3,939 real username, 521 attacking addresses, 30 banned" width="100%">
 
 ## In short
 

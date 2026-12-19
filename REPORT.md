@@ -17,7 +17,7 @@ fail2ban banned 30 of those 521 addresses. It never noticed most of the attacker
 
 The raw logs are not in this repo: they hold my own address and username. Every number below comes from them.
 
-The screenshots and the Splunk export were taken before I found three sshd phrases I was not counting (see the end of this report). So they show my first totals: 6,486 attempts from 410 addresses, 3,524 of them on real usernames, 3,501 on root and 25 addresses banned. On those first totals `ssh_report.py` and Splunk agreed exactly. The text uses the corrected totals from `ssh_report.py`; I have not re-run Splunk with the corrected searches in `splunk/searches.spl`. The top 10 addresses, both detection results and the fail2ban timing table are the same either way. The hourly chart's peak moved from 03:00 (392) to 09:00 (416).
+The screenshots and the Splunk export were taken before I found three sshd phrases I was not counting (see the end of this report). So they show my first totals: 6,486 attempts from 410 addresses, 3,524 of them on real usernames, 3,501 on root and 25 addresses banned. On those first totals `ssh_report.py` and Splunk agreed exactly. The text uses the corrected totals from `ssh_report.py`. I re-ran the totals in Splunk with the corrected searches (search 12 in `splunk/searches.spl`) and it agrees exactly: 6,901 attempts, 2,962 unknown usernames, 3,939 real usernames, 521 attacking addresses and 30 banned. The screenshot is [`screenshots/11-corrected-totals.png`](screenshots/11-corrected-totals.png). The top 10 addresses, both detection results and the fail2ban timing table are the same either way. The hourly chart's peak moved from 03:00 (392) to 09:00 (416).
 
 ## What the attackers did
 

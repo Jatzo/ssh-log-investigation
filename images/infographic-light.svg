@@ -160,6 +160,6 @@
 <text x="600.0" y="1640" class="small" text-anchor="start">flags the one attacker that gets in.</text>
 <line x1="56" y1="1674" x2="1144" y2="1674" class="rule"/>
 <text x="56" y="1714" class="small" text-anchor="start">Counted from my server's auth.log and fail2ban.log with ssh_report.py and Splunk.</text>
-<text x="56" y="1764" class="small" text-anchor="start">The Splunk export and screenshots show my first count (6,486 attempts, 410 addresses), made before I found</text>
-<text x="56" y="1790" class="small" text-anchor="start">three more ways sshd logs a failed real-username try.</text>
+<text x="56" y="1764" class="small" text-anchor="start">The Splunk export shows my first count (6,486 attempts, 410 addresses). Re-run with the corrected searches,</text>
+<text x="56" y="1790" class="small" text-anchor="start">Splunk matches the totals here exactly.</text>
 </svg>
