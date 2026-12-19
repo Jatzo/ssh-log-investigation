@@ -1,0 +1,11 @@
+rank,attempts,ip,abuse_confidence,reports,reporters,first_reported,isp,usage_type,asn,country
+1,326,171.253.169.139,100,3106,292,2026-09-29,Viettel Group,Fixed Line ISP,AS7552,Vietnam
+2,301,195.49.16.28,100,705,154,2026-12-15,green.ch AG,Fixed Line ISP,AS1836,Switzerland
+3,164,164.30.7.153,100,3930,251,2026-11-10,T-Systems International GmbH,Data Center/Web Hosting/Transit,AS6878,Germany
+4,163,2.57.121.112,100,991204,2297,2023-05-30,UNMANAGED LTD,Data Center/Web Hosting/Transit,AS47890,Romania
+5,146,93.123.109.181,100,28764,1852,2025-07-09,TECHOFF SRV LIMITED,Data Center/Web Hosting/Transit,AS48090,Netherlands
+6,141,2.57.121.25,100,899239,2223,2021-11-27,UNMANAGED LTD,Data Center/Web Hosting/Transit,AS47890,Romania
+7,127,82.165.251.107,100,4481,385,2026-06-07,IONOS SE,Data Center/Web Hosting/Transit,AS8560,Germany
+8,115,117.72.158.83,100,173,138,2026-12-08,"Beijing Jingdong 360 Degree E-commerce Co., Ltd.",Data Center/Web Hosting/Transit,AS141679,China
+9,109,14.225.165.177,100,1428,554,2026-08-09,Vietnam Posts and Telecommunications Group,Fixed Line ISP,AS135905,Vietnam
+10,104,92.118.39.71,100,177405,2722,2023-10-18,DMZHOST,Data Center/Web Hosting/Transit,AS47890,Romania

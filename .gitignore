@@ -1,0 +1,19 @@
+# The raw server log stays private: it holds my own IP address and username.
+/auth.log*
+
+# Private notes and files that are not part of this project.
+/findings.md
+/Planning files kept private/
+*.pdf
+
+# Personal working files never go in a public repo.
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+PLAN.md
+PROGRESS.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
