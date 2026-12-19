@@ -23,8 +23,9 @@ REAL_USER_NO_KEY = re.compile(r"Connection closed by authenticating user (\S+) (
 
 # Logins and defences are matched on sshd's own words straight after the time,
 # host and process name. An attacker picks the username, so a phrase found
-# further along the line could be one they typed.
-SSHD = r"\S+ \S+ sshd\S*: "
+# further along the line could be one they typed. The time is either ISO
+# (current Ubuntu) or "Dec 13 07:00:00" (Ubuntu 22.04 and older).
+SSHD = r"(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: "
 LOGIN_KEY = re.compile(SSHD + "Accepted publickey for ")
 LOGIN_PASSWORD = re.compile(SSHD + "Accepted password for ")
 FAILED_PASSWORD = re.compile(SSHD + "Failed password for ")
