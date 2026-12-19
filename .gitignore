@@ -6,7 +6,6 @@
 # Private notes and files that are not part of this project.
 /findings.md
 /Planning files kept private/
-*.pdf
 
 # Personal working files never go in a public repo.
 CLAUDE.md
