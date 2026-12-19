@@ -1,0 +1,14 @@
+2026-12-18T02:00:01.000000+00:00 server1 sshd-session[100]: Invalid user admin from 203.0.113.50 port 40001
+2026-12-18T02:00:40.000000+00:00 server1 sshd-session[101]: Invalid user test from 203.0.113.50 port 40002
+2026-12-18T02:01:15.000000+00:00 server1 sshd-session[102]: Connection closed by authenticating user root 203.0.113.50 port 40003 [preauth]
+2026-12-18T02:02:05.000000+00:00 server1 sshd-session[103]: Invalid user oracle from 203.0.113.50 port 40004
+2026-12-18T02:03:30.000000+00:00 server1 sshd-session[104]: Connection closed by authenticating user deploy 203.0.113.50 port 40005 [preauth]
+2026-12-18T02:04:10.000000+00:00 server1 sshd-session[105]: Connection closed by authenticating user deploy 203.0.113.50 port 40006 [preauth]
+2026-12-18T02:09:30.000000+00:00 server1 sshd-session[106]: Accepted publickey for deploy from 203.0.113.50 port 40010 ssh2: ED25519 SHA256:testkeyonly
+2026-12-18T03:00:01.000000+00:00 server1 sshd-session[200]: Invalid user admin from 203.0.113.60 port 41001
+2026-12-18T03:00:20.000000+00:00 server1 sshd-session[201]: Invalid user admin from 203.0.113.60 port 41002
+2026-12-18T03:00:41.000000+00:00 server1 sshd-session[202]: Invalid user ubuntu from 203.0.113.60 port 41003
+2026-12-18T03:01:02.000000+00:00 server1 sshd-session[203]: Invalid user ubuntu from 203.0.113.60 port 41004
+2026-12-18T03:01:30.000000+00:00 server1 sshd-session[204]: Invalid user pi from 203.0.113.60 port 41005
+2026-12-18T03:02:00.000000+00:00 server1 sshd-session[205]: Invalid user pi from 203.0.113.60 port 41006
+2026-12-18T09:15:00.000000+00:00 server1 sshd-session[300]: Accepted publickey for alice from 198.51.100.7 port 42001 ssh2: ED25519 SHA256:testkeyonly

@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -6,15 +7,15 @@ ROOT = Path(__file__).parent.parent
 SCRIPT = ROOT / "ssh_report.py"
 
 
-def run(log):
+def run(log, env=None):
     # Output goes through a pipe, as it does when the report is saved or piped on.
     return subprocess.run(
-        [sys.executable, str(SCRIPT), str(log)], capture_output=True
+        [sys.executable, str(SCRIPT), str(log)], capture_output=True, env=env
     )
 
 
-def report(log):
-    result = run(log)
+def report(log, env=None):
+    result = run(log, env)
     assert result.returncode == 0, result.stderr.decode(errors="replace")
     return result.stdout.decode("utf-8", errors="replace")
 
@@ -40,8 +41,24 @@ def test_missing_file():
 
 
 def test_broken_bytes_in_a_username_do_not_crash():
-    out = report(ROOT / "test-logs" / "bad.log")
+    # cp1252 is what a Windows pipe uses. It has no replacement mark, so this
+    # crashed before the fix. Setting it here makes the test the same on any OS.
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
+    out = report(ROOT / "test-logs" / "bad.log", env)
     assert "caf?" in out
+
+
+def test_breakin_log_counts_the_attacker_login():
+    # breakin.log is made up, with documentation addresses only. 203.0.113.50
+    # attacks 6 times and then logs in with a key; 198.51.100.7 is a normal
+    # login. It exists so the Splunk login-after-attacks detection has
+    # something to find. The report itself only counts.
+    out = report(ROOT / "test-logs" / "breakin.log")
+    assert "Unknown username tried:       9" in out
+    assert "Real username, no key:        3" in out
+    assert "Different attacking IPs:      2" in out
+    assert "With a key:                   2" in out
+    assert "      6  203.0.113.50" in out
 
 
 def test_older_time_format_counts_and_a_username_cannot_fake_a_login():
