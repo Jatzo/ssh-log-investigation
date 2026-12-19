@@ -17,9 +17,3 @@ With no path it reads `auth.log` next to the script. It needs Python 3 and nothi
 Run the tests with `python -m pytest`. They need pytest.
 
 The raw log from my server is not in this repo: it holds my own address and username.
-
-## Limits
-
-- It reads the ISO timestamps that current Ubuntu writes (`2026-12-13T00:04:42+00:00`). With the older `Dec 13 00:04:42` format, every attack line counts as a bad time and the chart is empty.
-- The chart uses the hour as written in the log. My server logs in UTC; a log with another offset is not converted.
-- "Real username, no key" counts every closed connection for a real account, so my own aborted logins would land there too.
