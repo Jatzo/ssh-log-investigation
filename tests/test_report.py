@@ -41,8 +41,9 @@ def test_missing_file():
 
 
 def test_broken_bytes_in_a_username_do_not_crash():
-    # cp1252 is what a Windows pipe uses. It has no replacement mark, so this
-    # crashed before the fix. Setting it here makes the test the same on any OS.
+    # cp1252 is what a Windows pipe uses. It has no replacement mark, so the
+    # report must print "?" instead. Setting it here makes the test the same on
+    # any OS.
     env = {**os.environ, "PYTHONIOENCODING": "cp1252"}
     out = report(ROOT / "test-logs" / "bad.log", env)
     assert "caf?" in out
@@ -55,10 +56,19 @@ def test_breakin_log_counts_the_attacker_login():
     # something to find. The report itself only counts.
     out = report(ROOT / "test-logs" / "breakin.log")
     assert "Unknown username tried:       9" in out
-    assert "Real username, no key:        3" in out
+    assert "Real username, no key:        6" in out
     assert "Different attacking IPs:      2" in out
     assert "With a key:                   2" in out
     assert "      6  203.0.113.50" in out
+
+
+def test_a_real_username_that_disconnects_still_counts_as_an_attack():
+    # sshd ends a real-username attempt with one of four phrases before
+    # "authenticating user". breakin.log has one each of "Disconnected from",
+    # "Connection reset by" and "Disconnecting", all from 203.0.113.60.
+    out = report(ROOT / "test-logs" / "breakin.log")
+    assert "      9  203.0.113.60" in out
+    assert "  03:00      9" in out
 
 
 def test_older_time_format_counts_and_a_username_cannot_fake_a_login():

@@ -11,4 +11,7 @@
 2026-12-18T03:01:02.000000+00:00 server1 sshd-session[203]: Invalid user ubuntu from 203.0.113.60 port 41004
 2026-12-18T03:01:30.000000+00:00 server1 sshd-session[204]: Invalid user pi from 203.0.113.60 port 41005
 2026-12-18T03:02:00.000000+00:00 server1 sshd-session[205]: Invalid user pi from 203.0.113.60 port 41006
+2026-12-18T03:03:00.000000+00:00 server1 sshd-session[206]: Disconnected from authenticating user root 203.0.113.60 port 41007 [preauth]
+2026-12-18T03:03:30.000000+00:00 server1 sshd-session[207]: Connection reset by authenticating user root 203.0.113.60 port 41008 [preauth]
+2026-12-18T03:04:00.000000+00:00 server1 sshd-session[208]: Disconnecting authenticating user root 203.0.113.60 port 41009: Too many authentication failures [preauth]
 2026-12-18T09:15:00.000000+00:00 server1 sshd-session[300]: Accepted publickey for alice from 198.51.100.7 port 42001 ssh2: ED25519 SHA256:testkeyonly

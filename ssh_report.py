@@ -25,7 +25,12 @@ SSHD = r"(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: "
 
 # The two kinds of attack line, with brackets around the parts to keep.
 INVALID_USER = re.compile(SSHD + r"Invalid user (.*) from (\S+) port")
-REAL_USER_NO_KEY = re.compile(SSHD + r"Connection closed by authenticating user (\S+) (\S+) port")
+# sshd ends a real-username attempt with one of four phrases, depending on
+# how the connection ended. "Disconnecting" means it hit the try limit.
+REAL_USER_NO_KEY = re.compile(
+    SSHD + r"(?:Connection closed by|Disconnected from|Connection reset by|Disconnecting) "
+    r"authenticating user (\S+) (\S+) port"
+)
 
 LOGIN_KEY = re.compile(SSHD + r"Accepted publickey for ")
 LOGIN_PASSWORD = re.compile(SSHD + r"Accepted password for ")
