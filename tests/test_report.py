@@ -21,7 +21,7 @@ def report(log):
 
 def test_bad_log_counts():
     out = report(ROOT / "test-logs" / "bad.log")
-    assert "Total lines:                    11" in out
+    assert "Total lines:                    12" in out
     assert "Unknown username tried:       3" in out
     assert "Real username, no key:        1" in out
     assert "Different attacking IPs:      4" in out
@@ -53,3 +53,10 @@ def test_older_ubuntu_time_format_still_counts_logins():
     # bad.log holds one ISO-dated login and one in the older "Dec 13 07:00:00" form.
     out = report(ROOT / "test-logs" / "bad.log")
     assert "With a key:                   2" in out
+
+
+def test_username_cannot_fake_an_attack():
+    # bad.log holds a closed connection whose username repeats "Invalid user ... from".
+    out = report(ROOT / "test-logs" / "bad.log")
+    assert "Unknown username tried:       3" in out
+    assert "203.0.113.30" not in out

@@ -17,15 +17,16 @@ if not LOG.is_file():
     print(f"No log file at {LOG}")
     sys.exit(1)
 
-# The two kinds of attack line, with brackets around the parts to keep.
-INVALID_USER = re.compile(r"Invalid user (.*) from (\S+) port")
-REAL_USER_NO_KEY = re.compile(r"Connection closed by authenticating user (\S+) (\S+) port")
-
-# Logins and defences are matched on sshd's own words straight after the time,
-# host and process name. An attacker picks the username, so a phrase found
-# further along the line could be one they typed. The time is either ISO
-# (current Ubuntu) or "Dec 13 07:00:00" (Ubuntu 22.04 and older).
+# Every pattern is matched on sshd's own words straight after the time, host
+# and process name. An attacker picks the username, so a phrase found further
+# along the line could be one they typed. The time is either ISO (current
+# Ubuntu) or "Dec 13 07:00:00" (Ubuntu 22.04 and older).
 SSHD = r"(?:\S+|\w{3} +\d+ \d\d:\d\d:\d\d) \S+ sshd\S*: "
+
+# The two kinds of attack line, with brackets around the parts to keep.
+INVALID_USER = re.compile(SSHD + r"Invalid user (.*) from (\S+) port")
+REAL_USER_NO_KEY = re.compile(SSHD + r"Connection closed by authenticating user (\S+) (\S+) port")
+
 LOGIN_KEY = re.compile(SSHD + "Accepted publickey for ")
 LOGIN_PASSWORD = re.compile(SSHD + "Accepted password for ")
 FAILED_PASSWORD = re.compile(SSHD + "Failed password for ")
@@ -54,11 +55,11 @@ with open(LOG, encoding="utf-8", errors="replace") as f:
     for line in f:
         total += 1
 
-        match = INVALID_USER.search(line)
+        match = INVALID_USER.match(line)
         if match:
             invalid_user += 1
         else:
-            match = REAL_USER_NO_KEY.search(line)
+            match = REAL_USER_NO_KEY.match(line)
             if match:
                 real_user_no_key += 1
 
