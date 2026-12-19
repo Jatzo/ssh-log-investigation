@@ -21,10 +21,10 @@ def report(log):
 
 def test_bad_log_counts():
     out = report(ROOT / "test-logs" / "bad.log")
-    assert "Total lines:                    9" in out
-    assert "Unknown username tried:       2" in out
+    assert "Total lines:                    10" in out
+    assert "Unknown username tried:       3" in out
     assert "Real username, no key:        1" in out
-    assert "Different attacking IPs:      3" in out
+    assert "Different attacking IPs:      4" in out
     assert "Attack lines with a bad time: 1" in out
 
 
@@ -42,3 +42,8 @@ def test_missing_file():
     result = run(ROOT / "nope.log")
     assert result.returncode == 1
     assert b"No log file at" in result.stdout
+
+
+def test_broken_bytes_in_a_username_do_not_crash():
+    out = report(ROOT / "test-logs" / "bad.log")
+    assert "Attacks by hour of the day (UTC)" in out

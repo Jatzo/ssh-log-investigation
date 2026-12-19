@@ -3,6 +3,10 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+# Broken bytes in a username are read as the Unicode replacement mark. Windows
+# cannot write that mark to a file or a pipe, so print "?" instead of crashing.
+sys.stdout.reconfigure(errors="replace")
+
 # Read the log named on the command line, or auth.log next to this script.
 if len(sys.argv) > 1:
     LOG = Path(sys.argv[1])
