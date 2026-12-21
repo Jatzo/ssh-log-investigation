@@ -155,3 +155,14 @@ With no path it reads `auth.log` next to the script. The last section lists any 
 Run the tests with `python -m pytest`. They need pytest.
 
 The raw logs from my server are not in this repo: they hold my own address and username.
+
+## What I plan to automate next
+
+Most of this investigation was done by hand: I ran the script, rebuilt the counts in Splunk, matched the attacking addresses against fail2ban's bans and copied the figures into this page. I am automating it in stages, one at a time, so each step is tested before the next starts.
+
+1. **Flag lines the report cannot read.** Done. The report lists every sshd line it has no pattern for, so a missed kind of attack shows up instead of going uncounted.
+2. **One command for every figure.** Move the fail2ban matching, the 10-minute windows and both detections into Python, and write every figure to one file.
+3. **Check the page against that file.** Generate the infographic from the figures file, and add a test that fails if a number in this README does not match it.
+4. **Collect the logs on a schedule.** A cron job copies `auth.log` and `fail2ban.log` off the server, so no one has to fetch them. I have not yet decided whether the pipeline runs on the server or on my PC.
+5. **A weekly report.** Each week the pipeline writes a summary of the attacks, as a file or an email.
+6. **A live SIEM, maybe.** Wazuh or Elastic, for alerts as attacks happen instead of once a week. Only if the weekly report shows it would be worth it.
