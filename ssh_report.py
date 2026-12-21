@@ -52,6 +52,9 @@ KNOWN_NOT_COUNTED = re.compile(
     r"|syslogin_perform_logout: |Disconnecting invalid user )"
 )
 ANY_SSHD = re.compile(SSHD + r"(.*)")
+# An sshd process tag anywhere in the line, for lines whose start (timestamp
+# and host) SSHD cannot read. Those fit no pattern, so they are flagged.
+SSHD_TAG = re.compile(r" sshd[^\s:]*: ")
 
 total = 0
 
@@ -129,6 +132,8 @@ with open(LOG, encoding="utf-8", errors="replace") as f:
                     shape = " ".join("N" if re.search(r"\d|[:.].", word) else word for word in words)
                 shape = "".join(c if c.isprintable() else "?" for c in shape)
                 unrecognised[shape] += 1
+            elif SSHD_TAG.search(line):
+                unrecognised["(start of line not read)"] += 1
 
 print(f"Log file:                       {LOG.name}")
 print(f"Total lines:                    {total}")

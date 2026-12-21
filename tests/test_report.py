@@ -117,3 +117,13 @@ def test_a_real_username_line_the_attack_pattern_misses_is_flagged():
 def test_a_log_the_report_fully_knows_flags_nothing():
     out = report(ROOT / "test-logs" / "breakin.log")
     assert "None. Every sshd line is one the report knows." in out
+
+
+def test_an_sshd_line_whose_start_is_not_read_is_flagged(tmp_path):
+    # A timestamp with a space instead of the "T" fits no pattern, so the line
+    # is never counted. It must be flagged, or the report looks clean.
+    log = tmp_path / "odd.log"
+    log.write_text("2024-12-13 07:00:00 host sshd[12]: Invalid user admin from 203.0.113.5 port 22\n")
+    out = report(log)
+    assert "      1  (start of line not read)" in out.splitlines()
+    assert "None." not in out
