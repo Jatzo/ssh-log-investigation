@@ -116,11 +116,12 @@ with open(LOG, encoding="utf-8", errors="replace") as f:
         elif not KNOWN_NOT_COUNTED.match(line):
             match = ANY_SSHD.match(line)
             if match:
-                # Only the first two words, so no address or username from the
-                # line is printed: a word holding a digit, or a colon or dot
-                # before its end (an IPv4 or IPv6 address, a host name), becomes N, sshd's "User <name> ..." lines
-                # hide the name, and anything unprintable becomes "?" so the
-                # line cannot send control codes to the terminal.
+                # Only the first two words are kept. A word holding a digit, or
+                # a colon or dot before its end (an IPv4 or IPv6 address, a
+                # dotted host name), becomes N, and sshd's "User <name> ..."
+                # lines hide the name. A plain word such as "localhost" is
+                # still printed. Anything unprintable in these two words
+                # becomes "?".
                 words = match.group(1).split()[:2]
                 if words[:1] == ["User"]:
                     shape = "User (name hidden)"
