@@ -67,6 +67,9 @@ The investigation also showed where my hardening falls short. That is in "What I
 3. Loaded both logs into Splunk Free and rebuilt the same counts in SPL, so each tool checked the other. Every search is in [splunk/searches.spl](splunk/searches.spl).
 4. Matched every attacking address against fail2ban's bans and measured each address's busiest 10-minute window.
 5. Wrote the two detections and a made-up break-in log to prove the second one fires.
+6. Made the script list every sshd line it has no pattern for. My first count missed 415 real-username attempts because sshd logs them in four different ways and I only knew one. Nothing warned me. Now a kind of line it does not know is printed at the end of the report, by its first two words with names and addresses hidden, instead of going quietly uncounted.
+
+   On the real log it flags 20 lines. Nineteen are protocol errors, dropped connections and penalty notices, not login attempts. One is a failed key login on root from an attacker that none of my patterns count, so the true total is one higher than the 6,901 shown here.
 
 These are the lines that matter. My hostname is replaced with `server`:
 
@@ -147,7 +150,7 @@ python ssh_report.py path/to/auth.log
 
 With no path it reads `auth.log` next to the script. The last section lists any sshd lines it has no pattern for, by their first two words, so a kind of line it misses shows up instead of going quietly uncounted. It needs Python 3 and nothing else (on Ubuntu the command may be `python3`).
 
-`test-logs/` holds a broken log and an empty one, to show it copes with junk lines, a bad timestamp and no data. An attack line with a bad time still counts in the totals; it is only left out of the hourly chart. It also holds `breakin.log`, a made-up log in which one attacker gets in, so the Splunk login-after-attacks detection has something to find. The addresses in all three are documentation addresses, not real ones.
+`test-logs/` holds a broken log and an empty one, to show it copes with junk lines, a bad timestamp and no data. An attack line with a bad time still counts in the totals; it is only left out of the hourly chart. It also holds `breakin.log`, a made-up log in which one attacker gets in, so the Splunk login-after-attacks detection has something to find. `unknown.log` holds lines the report has no pattern for, to show they are flagged with no username or address printed. The addresses in all four are documentation addresses, not real ones.
 
 Run the tests with `python -m pytest`. They need pytest.
 
