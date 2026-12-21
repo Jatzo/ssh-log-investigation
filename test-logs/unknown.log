@@ -1,0 +1,8 @@
+2026-12-20T10:00:00.000000+00:00 server1 sshd-session[400]: Connection from 203.0.113.70 port 50000 on 192.0.2.1 port 22 rdomain ""
+2026-12-20T10:00:01.000000+00:00 server1 sshd-session[400]: Invalid user admin from 203.0.113.70 port 50000
+2026-12-20T10:00:02.000000+00:00 server1 sshd-session[401]: Failed publickey for root from 203.0.113.70 port 50001 ssh2: ED25519 SHA256:abc
+2026-12-20T10:00:03.000000+00:00 server1 sshd-session[402]: Failed publickey for root from 203.0.113.70 port 50002 ssh2: ED25519 SHA256:abc
+2026-12-20T10:00:04.000000+00:00 server1 sshd-session[403]: Disconnected from authenticating user root 203.0.113.71
+2026-12-20T10:00:05.000000+00:00 server1 sshd-session[404]: User root from 203.0.113.72 not allowed because not listed in AllowUsers
+2026-12-20T10:00:06.000000+00:00 server1 sshd-session[405]: Address dead:beef::cafe maps to host.example, but this does not map back to the address
+2026-12-20T10:00:07.000000+00:00 server1 sshd-session[400]: Disconnecting invalid user admin 203.0.113.70 port 50000: Too many authentication failures [preauth]

@@ -145,7 +145,7 @@ The full write-up, with every figure and limit, is in [REPORT.md](REPORT.md). Th
 python ssh_report.py path/to/auth.log
 ```
 
-With no path it reads `auth.log` next to the script. It needs Python 3 and nothing else (on Ubuntu the command may be `python3`).
+With no path it reads `auth.log` next to the script. The last section lists any sshd lines it has no pattern for, by their first two words, so a kind of line it misses shows up instead of going quietly uncounted. It needs Python 3 and nothing else (on Ubuntu the command may be `python3`).
 
 `test-logs/` holds a broken log and an empty one, to show it copes with junk lines, a bad timestamp and no data. An attack line with a bad time still counts in the totals; it is only left out of the hourly chart. It also holds `breakin.log`, a made-up log in which one attacker gets in, so the Splunk login-after-attacks detection has something to find. The addresses in all three are documentation addresses, not real ones.
 

@@ -37,6 +37,22 @@ LOGIN_PASSWORD = re.compile(SSHD + r"Accepted password for ")
 FAILED_PASSWORD = re.compile(SSHD + r"Failed password for ")
 PENALTY = re.compile(SSHD + r"srclimit_penalise: ")
 
+# Normal sshd lines the report knows about and does not count. Any other sshd
+# line is listed at the end, so a kind of line the patterns above miss shows up
+# instead of going quietly uncounted. The three endings that can also end a
+# real-username attempt only count as normal without "authenticating user":
+# with it, the line is an attack the pattern above failed to read.
+KNOWN_NOT_COUNTED = re.compile(
+    SSHD
+    + r"(?:(?:Connection closed by |Connection reset by |Disconnected from )(?!authenticating user )"
+    r"|Connection from |Received disconnect from |Timeout before authentication |(?:error: )?kex_exchange_identification: "
+    r"|banner exchange: |Unable to negotiate |error: maximum authentication attempts exceeded "
+    r"|Accepted key |Postponed publickey for |pam_unix\(sshd:session\): |Server listening on "
+    r"|Received signal |User child is on pid |Starting session: |Close session: "
+    r"|syslogin_perform_logout: |Disconnecting invalid user )"
+)
+ANY_SSHD = re.compile(SSHD + r"(.*)")
+
 total = 0
 
 # Attacks
@@ -55,6 +71,9 @@ logged_in_password = 0
 failed_password = 0
 penalty_no_auth = 0
 penalty_too_slow = 0
+
+# sshd lines with no pattern, keyed by the first two words of the message
+unrecognised = Counter()
 
 with open(LOG, encoding="utf-8", errors="replace") as f:
     for line in f:
@@ -92,6 +111,23 @@ with open(LOG, encoding="utf-8", errors="replace") as f:
                 penalty_no_auth += 1
             elif "LoginGraceTime" in line:
                 penalty_too_slow += 1
+            else:
+                unrecognised["srclimit_penalise: (other)"] += 1
+        elif not KNOWN_NOT_COUNTED.match(line):
+            match = ANY_SSHD.match(line)
+            if match:
+                # Only the first two words, so no address or username from the
+                # line is printed: a word holding a digit, or a colon or dot
+                # before its end (an IPv4 or IPv6 address, a host name), becomes N, sshd's "User <name> ..." lines
+                # hide the name, and anything unprintable becomes "?" so the
+                # line cannot send control codes to the terminal.
+                words = match.group(1).split()[:2]
+                if words[:1] == ["User"]:
+                    shape = "User (name hidden)"
+                else:
+                    shape = " ".join("N" if re.search(r"\d|[:.].", word) else word for word in words)
+                shape = "".join(c if c.isprintable() else "?" for c in shape)
+                unrecognised[shape] += 1
 
 print(f"Log file:                       {LOG.name}")
 print(f"Total lines:                    {total}")
@@ -128,3 +164,13 @@ if hours:
         print(f"  {hour}:00  {count:>5}  {bar}")
 else:
     print("  No attacks with a readable time.")
+print()
+print("sshd lines with no pattern in this report")
+if unrecognised:
+    for shape, count in unrecognised.most_common(10):
+        print(f"  {count:>5}  {shape}")
+    if len(unrecognised) > 10:
+        print(f"  and {len(unrecognised) - 10} more kinds")
+    print(f"  {sum(unrecognised.values())} lines in all. Check them before trusting the totals.")
+else:
+    print("  None. Every sshd line is one the report knows.")

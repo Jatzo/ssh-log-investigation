@@ -87,3 +87,33 @@ def test_username_cannot_fake_an_attack():
     out = report(ROOT / "test-logs" / "bad.log")
     assert "Unknown username tried:       4" in out
     assert "203.0.113.30" not in out
+
+
+def test_an_sshd_line_with_no_pattern_is_flagged():
+    # unknown.log is made up, with documentation addresses only. It holds a
+    # normal "Connection from" line, one attack and its "Disconnecting invalid
+    # user" line, plus five lines the report has no pattern for. Only the first
+    # two words are printed, with a username or address hidden, so neither
+    # "root" nor the IPv6 address may appear.
+    out = report(ROOT / "test-logs" / "unknown.log")
+    assert "      2  Failed publickey" in out.splitlines()
+    assert "Connection from" not in out
+    assert "root" not in out
+    assert "beef" not in out
+    assert "Disconnecting invalid" not in out
+    assert "      1  User (name hidden)" in out.splitlines()
+    assert "      1  Address N" in out.splitlines()
+    assert "  5 lines in all. Check them before trusting the totals." in out
+
+
+def test_a_real_username_line_the_attack_pattern_misses_is_flagged():
+    # "Disconnected from" is normal noise, but not when it ends a real-username
+    # attempt. unknown.log holds one with no port, which the attack pattern
+    # does not match. It must be flagged, not filed as noise.
+    out = report(ROOT / "test-logs" / "unknown.log")
+    assert "      1  Disconnected from" in out.splitlines()
+
+
+def test_a_log_the_report_fully_knows_flags_nothing():
+    out = report(ROOT / "test-logs" / "breakin.log")
+    assert "None. Every sshd line is one the report knows." in out
