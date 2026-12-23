@@ -32,11 +32,13 @@ The Splunk dashboard and detection results are in [the Splunk export (PDF)](splu
 ```mermaid
 flowchart LR
     A[Ubuntu server<br>OpenSSH, fail2ban, UFW] --> B[auth.log<br>fail2ban.log]
-    B --> C[ssh_report.py<br>Python]
+    B --> C[ssh_report.py, figures.py<br>Python]
     B --> D[Splunk Free<br>SPL searches]
-    C --> E[Figures]
-    D --> E
-    D --> F[Two detections<br>T1110, T1078]
+    C --> E[figures.json]
+    C --> F[Two detections<br>T1110, T1078]
+    D --> F
+    D --> G[Totals checked by hand<br>against Python]
+    E --> G
 ```
 
 ## How I hardened the server
