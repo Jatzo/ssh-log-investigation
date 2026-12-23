@@ -70,6 +70,13 @@ The investigation also showed where my hardening falls short. That is in "What I
 6. Made the script list every sshd line it has no pattern for. My first count missed 415 real-username attempts because sshd logs them in four different ways and I only knew one. Nothing warned me. Now a kind of line it does not know is printed at the end of the report, by its first two words with names and addresses hidden, instead of going quietly uncounted.
 
    On the real log it flags 20 lines. Nineteen are protocol errors, dropped connections and penalty notices, not login attempts. One is a failed key login on root from an attacker that none of my patterns count, so the true total is one higher than the 6,901 shown here.
+7. Wrote `figures.py`, one command that works out the log figures on this page and writes them to [figures.json](figures.json):
+
+   ```
+   python figures.py auth.log fail2ban.log
+   ```
+
+   It uses the same rules as my Splunk searches and gives the same totals. It also caught a mistake in this write-up. I had written that fail2ban never saw 265 addresses. The right number is 267: I had added up two groups and missed the two addresses that belonged to both.
 
 These are the lines that matter. My hostname is replaced with `server`:
 
@@ -86,7 +93,7 @@ The first is an unknown username. The second is a real username with no key, the
 
 **The attacks were constant, with a morning lean.** The busiest hour was 09:00 UTC with 416 attempts and the quietest was 19:00 with 153. The log starts and ends mid-morning, so I checked it per day too: about 59 against 26.
 
-**A small group was busier than the rest.** The top 10 of 521 addresses made 1,696 attempts, a quarter of the week. The busiest, 171.253.169.139, made 326. 80.94.95.115 tried 29 different usernames.
+**A small group was busier than the rest.** The top 10 of 521 addresses made 1,696 attempts, a quarter of the week. The busiest, 171.253.169.139, made 326, all as root. 2.57.121.112 tried 87 different usernames.
 
 **fail2ban only catches attackers in a hurry.** Bursty attackers were banned, then came back when each ban ran out: 117.72.158.83 was banned 10 times. Slow ones never reached the limit:
 
@@ -148,9 +155,11 @@ The full write-up, with every figure and limit, is in [REPORT.md](REPORT.md). Th
 python ssh_report.py path/to/auth.log
 ```
 
-With no path it reads `auth.log` next to the script. The last section lists any sshd lines it has no pattern for, by their first two words, so a kind of line it misses shows up instead of going quietly uncounted. It needs Python 3 and nothing else (on Ubuntu the command may be `python3`).
+With no path it reads `auth.log` next to the script. The last section lists any sshd lines it has no pattern for, by their first two words, so a kind of line it misses shows up instead of going quietly uncounted. It needs Python 3.11 or newer and nothing else (on Ubuntu the command may be `python3`).
 
-`test-logs/` holds a broken log and an empty one, to show it copes with junk lines, a bad timestamp and no data. An attack line with a bad time still counts in the totals; it is only left out of the hourly chart. It also holds `breakin.log`, a made-up log in which one attacker gets in, so the Splunk login-after-attacks detection has something to find. `unknown.log` holds lines the report has no pattern for, to show they are flagged with no username or address printed. The addresses in all four are documentation addresses, not real ones.
+`python figures.py auth.log fail2ban.log` writes the figures to `figures.json`. An address or username that has logged in is never written to that file, because it could be the owner's. It stops without writing anything if a log is missing, is the wrong kind, has no full dates, does not cover the same days as the other or has a login line it cannot read.
+
+`test-logs/` holds a broken log and an empty one, to show it copes with junk lines, a bad timestamp and no data. An attack line with a bad time still counts in the totals; it is only left out of the hourly chart. It also holds `breakin.log`, a made-up log in which one attacker gets in, so the login-after-attacks detection has something to find, in Splunk and in `figures.py`. `unknown.log` holds lines the report has no pattern for, to show they are flagged with no username or address printed. The addresses in all four are documentation addresses, not real ones.
 
 Run the tests with `python -m pytest`. They need pytest.
 
@@ -161,8 +170,8 @@ The raw logs from my server are not in this repo: they hold my own address and u
 Most of this investigation was done by hand: I ran the script, rebuilt the counts in Splunk, matched the attacking addresses against fail2ban's bans and copied the figures into this page. I am automating it in stages, one at a time, so each step is tested before the next starts.
 
 1. **Flag lines the report cannot read.** Done. The report lists every sshd line it has no pattern for, so a missed kind of attack shows up instead of going uncounted.
-2. **One command for every figure.** Move the fail2ban matching, the 10-minute windows and both detections into Python, and write every figure to one file.
-3. **Check the page against that file.** Generate the infographic from the figures file, and add a test that fails if a number in this README does not match it.
+2. **One command for every figure.** Done. `figures.py` does the fail2ban matching, the 10-minute windows and both detections, then writes the figures to one file.
+3. **Check the page against that file.** Generate the infographic from the figures file and add a test that fails if a number in this README does not match it.
 4. **Collect the logs on a schedule.** A cron job copies `auth.log` and `fail2ban.log` off the server, so no one has to fetch them. I have not yet decided whether the pipeline runs on the server or on my PC.
 5. **A weekly report.** Each week the pipeline writes a summary of the attacks, as a file or an email.
 6. **A live SIEM, maybe.** Wazuh or Elastic, for alerts as attacks happen instead of once a week. Only if the weekly report shows it would be worth it.

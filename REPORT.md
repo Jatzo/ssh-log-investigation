@@ -38,7 +38,7 @@ The 10 busiest addresses made 1,696 of the 6,901 attempts (25%). I looked each o
 
 The busiest hour was 09:00 UTC (416 attempts) and the quietest was 19:00 (153). Bots run all day, so the shape shows when particular botnets were busy.
 
-The attackers also worked in two different styles. The slow ones tried a single username: 171.253.169.139 tried root 326 times and nothing else. Others rotated through lists: 80.94.95.115 tried 29 different usernames over the week.
+The attackers also worked in two different styles. Some tried a single username: 171.253.169.139 tried root 326 times and nothing else. Others rotated through lists: 2.57.121.112 tried 87 different usernames over the week.
 
 ## Who logged in
 
@@ -61,7 +61,7 @@ I found three gaps.
 
 **It ignores real usernames with no key.** In its default mode, fail2ban's SSH filter only counts a real-username attempt when it hits the try limit. It ignored the other three endings all week. So three of the top 10 attackers were seen 0 times and banned 0 times: 171.253.169.139 (326 attempts), 195.49.16.28 (301) and 82.165.251.107 (127). 267 addresses only ever tried real usernames and closed or dropped the connection. fail2ban saw none of them.
 
-**Slow attackers never reach the limit.** I counted the most attempts each address made inside any 10-minute window:
+**Slow attackers never reach the limit.** I counted the most attempts fail2ban saw from each address inside any 10-minute window:
 
 | Address | Attempts fail2ban saw | Most in 10 minutes | Bans |
 |---|---|---|---|
@@ -69,7 +69,7 @@ I found three gaps.
 | 2.57.121.112 | 165 | 2 | 0 |
 | 2.57.121.25 | 142 | 1 | 0 |
 
-164.30.7.153 kept coming back all week, with a median gap of 38 minutes between tries. It never needed to stop. Several other addresses peaked at exactly 4 in 10 minutes, one under the limit. That may be deliberate pacing, but I cannot prove it from one week.
+164.30.7.153 kept coming back all week, with a median gap of 38 minutes between tries. It never needed to stop. 30 addresses peaked at exactly 4 in 10 minutes, one under the limit. That may be deliberate pacing, but I cannot prove it from one week.
 
 ![Most attempts in 10 minutes](screenshots/10-most-attempts-in-10-minutes.png)
 
@@ -101,4 +101,8 @@ Both results are in the Splunk export, [`splunk/dashboard-export.pdf`](splunk/da
 - **The login-after-attacks detection only checks that a login came after the first attack**, not after the fifth.
 - **Splunk shows times in my profile's timezone**, which matches UTC in December but would be an hour out in summer.
 - **I first missed three of the four real-username phrases.** Reviews of my code found 415 `Disconnected from`, `Connection reset by` and `Disconnecting` lines that I was not counting, so my first totals were 6,486 attempts from 410 addresses. Every figure here includes them. Since then `ssh_report.py` lists every sshd line it has no pattern for, so a missed kind of line shows up. On this log it flags 20 lines: 19 protocol errors, dropped connections and penalty notices, plus one failed key login on root from an attacker that no pattern counts. The true total is one higher than the 6,901 given here.
+- **I first wrote that fail2ban never saw 265 addresses.** The right number is 267. 160 of them only ever closed the connection and 105 only ever disconnected, which I added up. Two did both and were left out. `figures.py` found it.
+- **`figures.json` holds the log figures only.** The first-count totals, the AbuseIPDB figures (including the 554 attempts from one operator) and the server settings are not in it. Neither are the split of the 20 lines with no pattern or the 160 and 105 above.
+- **`fail2ban.log` runs an hour past `auth.log`.** Its last line is 11:27 on the 19th, so fail2ban saw 165 attempts from 164.30.7.153 while `auth.log` holds 164. Splunk and `figures.py` both count the whole log.
+- **Python and Splunk treat undated lines differently.** Older Ubuntu logs have no year in the time. Splunk guesses one. `figures.py` leaves both detections unchecked and says so. It refuses a log where no line has a year. My log has none of these lines.
 - **My own failed logins would count as attacks.** A typo in my username would look like any other attempt. In this week none came from my address.

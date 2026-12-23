@@ -1,0 +1,679 @@
+{
+  "logs": {
+    "auth_lines": 35598,
+    "auth_first": "2026-12-13 00:04:42",
+    "auth_last": "2026-12-19 10:24:59",
+    "fail2ban_lines": 3185,
+    "fail2ban_first": "2026-12-13 00:04:20",
+    "fail2ban_last": "2026-12-19 11:27:42",
+    "sshd_lines_with_no_pattern": 20
+  },
+  "attempts": {
+    "total": 6901,
+    "unknown_username": 2962,
+    "empty_username": 30,
+    "real_username": 3939,
+    "real_username_root": 3916,
+    "real_username_endings": {
+      "Connection closed by": 3524,
+      "Disconnected from": 385,
+      "Disconnecting": 26,
+      "Connection reset by": 4
+    },
+    "without_full_date": 0
+  },
+  "attackers": {
+    "addresses": 521,
+    "top_10_attempts": 1696,
+    "top_10_percent": 24.6,
+    "top_10": [
+      {
+        "address": "171.253.169.139",
+        "attempts": 326,
+        "usernames_tried": 1
+      },
+      {
+        "address": "195.49.16.28",
+        "attempts": 301,
+        "usernames_tried": 1
+      },
+      {
+        "address": "164.30.7.153",
+        "attempts": 164,
+        "usernames_tried": 1
+      },
+      {
+        "address": "2.57.121.112",
+        "attempts": 163,
+        "usernames_tried": 87
+      },
+      {
+        "address": "93.123.109.181",
+        "attempts": 146,
+        "usernames_tried": 37
+      },
+      {
+        "address": "2.57.121.25",
+        "attempts": 141,
+        "usernames_tried": 1
+      },
+      {
+        "address": "82.165.251.107",
+        "attempts": 127,
+        "usernames_tried": 1
+      },
+      {
+        "address": "117.72.158.83",
+        "attempts": 115,
+        "usernames_tried": 3
+      },
+      {
+        "address": "14.225.165.177",
+        "attempts": 109,
+        "usernames_tried": 2
+      },
+      {
+        "address": "92.118.39.71",
+        "attempts": 104,
+        "usernames_tried": 4
+      }
+    ],
+    "most_usernames": {
+      "address": "2.57.121.112",
+      "usernames_tried": 87
+    }
+  },
+  "top_10_usernames": [
+    {
+      "username": "root",
+      "attempts": 3916
+    },
+    {
+      "username": "admin",
+      "attempts": 364
+    },
+    {
+      "username": "ubuntu",
+      "attempts": 284
+    },
+    {
+      "username": "user",
+      "attempts": 175
+    },
+    {
+      "username": "steam",
+      "attempts": 43
+    },
+    {
+      "username": "deploy",
+      "attempts": 40
+    },
+    {
+      "username": "github-runner",
+      "attempts": 38
+    },
+    {
+      "username": "(empty)",
+      "attempts": 30
+    },
+    {
+      "username": "administrator",
+      "attempts": 29
+    },
+    {
+      "username": "oracle",
+      "attempts": 28
+    }
+  ],
+  "attempts_by_hour": [
+    {
+      "hour": 0,
+      "attempts": 279,
+      "days_covered": 7,
+      "per_day": 39.9
+    },
+    {
+      "hour": 1,
+      "attempts": 344,
+      "days_covered": 7,
+      "per_day": 49.1
+    },
+    {
+      "hour": 2,
+      "attempts": 410,
+      "days_covered": 7,
+      "per_day": 58.6
+    },
+    {
+      "hour": 3,
+      "attempts": 404,
+      "days_covered": 7,
+      "per_day": 57.7
+    },
+    {
+      "hour": 4,
+      "attempts": 302,
+      "days_covered": 7,
+      "per_day": 43.1
+    },
+    {
+      "hour": 5,
+      "attempts": 336,
+      "days_covered": 7,
+      "per_day": 48.0
+    },
+    {
+      "hour": 6,
+      "attempts": 372,
+      "days_covered": 7,
+      "per_day": 53.1
+    },
+    {
+      "hour": 7,
+      "attempts": 279,
+      "days_covered": 7,
+      "per_day": 39.9
+    },
+    {
+      "hour": 8,
+      "attempts": 334,
+      "days_covered": 7,
+      "per_day": 47.7
+    },
+    {
+      "hour": 9,
+      "attempts": 416,
+      "days_covered": 7,
+      "per_day": 59.4
+    },
+    {
+      "hour": 10,
+      "attempts": 414,
+      "days_covered": 7,
+      "per_day": 59.1
+    },
+    {
+      "hour": 11,
+      "attempts": 294,
+      "days_covered": 6,
+      "per_day": 49.0
+    },
+    {
+      "hour": 12,
+      "attempts": 246,
+      "days_covered": 6,
+      "per_day": 41.0
+    },
+    {
+      "hour": 13,
+      "attempts": 225,
+      "days_covered": 6,
+      "per_day": 37.5
+    },
+    {
+      "hour": 14,
+      "attempts": 245,
+      "days_covered": 6,
+      "per_day": 40.8
+    },
+    {
+      "hour": 15,
+      "attempts": 172,
+      "days_covered": 6,
+      "per_day": 28.7
+    },
+    {
+      "hour": 16,
+      "attempts": 218,
+      "days_covered": 6,
+      "per_day": 36.3
+    },
+    {
+      "hour": 17,
+      "attempts": 284,
+      "days_covered": 6,
+      "per_day": 47.3
+    },
+    {
+      "hour": 18,
+      "attempts": 201,
+      "days_covered": 6,
+      "per_day": 33.5
+    },
+    {
+      "hour": 19,
+      "attempts": 153,
+      "days_covered": 6,
+      "per_day": 25.5
+    },
+    {
+      "hour": 20,
+      "attempts": 183,
+      "days_covered": 6,
+      "per_day": 30.5
+    },
+    {
+      "hour": 21,
+      "attempts": 205,
+      "days_covered": 6,
+      "per_day": 34.2
+    },
+    {
+      "hour": 22,
+      "attempts": 294,
+      "days_covered": 6,
+      "per_day": 49.0
+    },
+    {
+      "hour": 23,
+      "attempts": 291,
+      "days_covered": 6,
+      "per_day": 48.5
+    }
+  ],
+  "logins": {
+    "with_key": 10,
+    "with_password": 0,
+    "failed_passwords": 0,
+    "addresses": 1,
+    "usernames": 1,
+    "addresses_that_also_attacked": 0
+  },
+  "penalties": {
+    "no_login_attempt": 7716,
+    "over_login_grace_time": 552
+  },
+  "fail2ban": {
+    "bans": 93,
+    "attackers_banned": 30,
+    "attackers_never_seen": 267,
+    "attackers_peaking_one_under_the_limit": 30,
+    "addresses": [
+      {
+        "address": "171.253.169.139",
+        "attempts": 326,
+        "seen": 0,
+        "most_in_10_minutes": 0,
+        "bans": 0,
+        "median_minutes_between_attempts": 4.3
+      },
+      {
+        "address": "195.49.16.28",
+        "attempts": 301,
+        "seen": 0,
+        "most_in_10_minutes": 0,
+        "bans": 0,
+        "median_minutes_between_attempts": 12.9
+      },
+      {
+        "address": "164.30.7.153",
+        "attempts": 164,
+        "seen": 165,
+        "most_in_10_minutes": 1,
+        "bans": 0,
+        "median_minutes_between_attempts": 38.4
+      },
+      {
+        "address": "2.57.121.112",
+        "attempts": 163,
+        "seen": 165,
+        "most_in_10_minutes": 2,
+        "bans": 0,
+        "median_minutes_between_attempts": 63.8
+      },
+      {
+        "address": "93.123.109.181",
+        "attempts": 146,
+        "seen": 143,
+        "most_in_10_minutes": 5,
+        "bans": 8,
+        "median_minutes_between_attempts": 2.7
+      },
+      {
+        "address": "2.57.121.25",
+        "attempts": 141,
+        "seen": 142,
+        "most_in_10_minutes": 1,
+        "bans": 0,
+        "median_minutes_between_attempts": 61.5
+      },
+      {
+        "address": "82.165.251.107",
+        "attempts": 127,
+        "seen": 0,
+        "most_in_10_minutes": 0,
+        "bans": 0,
+        "median_minutes_between_attempts": 11.3
+      },
+      {
+        "address": "117.72.158.83",
+        "attempts": 115,
+        "seen": 56,
+        "most_in_10_minutes": 6,
+        "bans": 10,
+        "median_minutes_between_attempts": 0.0
+      },
+      {
+        "address": "14.225.165.177",
+        "attempts": 109,
+        "seen": 21,
+        "most_in_10_minutes": 6,
+        "bans": 4,
+        "median_minutes_between_attempts": 0.0
+      },
+      {
+        "address": "92.118.39.71",
+        "attempts": 104,
+        "seen": 22,
+        "most_in_10_minutes": 5,
+        "bans": 4,
+        "median_minutes_between_attempts": 1.8
+      },
+      {
+        "address": "1.27.251.252",
+        "attempts": 103,
+        "seen": 21,
+        "most_in_10_minutes": 6,
+        "bans": 4,
+        "median_minutes_between_attempts": 0.0
+      },
+      {
+        "address": "2.57.122.150",
+        "attempts": 86,
+        "seen": 45,
+        "most_in_10_minutes": 5,
+        "bans": 9,
+        "median_minutes_between_attempts": 1.5
+      },
+      {
+        "address": "193.47.62.153",
+        "attempts": 85,
+        "seen": 35,
+        "most_in_10_minutes": 5,
+        "bans": 4,
+        "median_minutes_between_attempts": 2.4
+      },
+      {
+        "address": "193.46.255.86",
+        "attempts": 82,
+        "seen": 78,
+        "most_in_10_minutes": 2,
+        "bans": 0,
+        "median_minutes_between_attempts": 76.0
+      },
+      {
+        "address": "45.148.10.183",
+        "attempts": 75,
+        "seen": 65,
+        "most_in_10_minutes": 4,
+        "bans": 2,
+        "median_minutes_between_attempts": 2.6
+      },
+      {
+        "address": "118.99.124.243",
+        "attempts": 65,
+        "seen": 60,
+        "most_in_10_minutes": 3,
+        "bans": 0,
+        "median_minutes_between_attempts": 18.2
+      },
+      {
+        "address": "193.47.62.152",
+        "attempts": 65,
+        "seen": 65,
+        "most_in_10_minutes": 5,
+        "bans": 13,
+        "median_minutes_between_attempts": 2.1
+      },
+      {
+        "address": "50.6.204.227",
+        "attempts": 61,
+        "seen": 59,
+        "most_in_10_minutes": 4,
+        "bans": 0,
+        "median_minutes_between_attempts": 0.0
+      },
+      {
+        "address": "106.241.54.211",
+        "attempts": 59,
+        "seen": 59,
+        "most_in_10_minutes": 4,
+        "bans": 0,
+        "median_minutes_between_attempts": 0.0
+      },
+      {
+        "address": "80.94.92.179",
+        "attempts": 55,
+        "seen": 27,
+        "most_in_10_minutes": 5,
+        "bans": 5,
+        "median_minutes_between_attempts": 2.2
+      },
+      {
+        "address": "195.178.110.227",
+        "attempts": 49,
+        "seen": 22,
+        "most_in_10_minutes": 5,
+        "bans": 4,
+        "median_minutes_between_attempts": 1.6
+      }
+    ]
+  },
+  "detections": {
+    "slow_brute_force": {
+      "technique": "T1110",
+      "address_days": 29,
+      "addresses": 10,
+      "addresses_banned": 0,
+      "rows": [
+        {
+          "day": "2026-12-18",
+          "address": "171.253.169.139",
+          "attempts": 202,
+          "active_hours": 15,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-19",
+          "address": "171.253.169.139",
+          "attempts": 124,
+          "active_hours": 11,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-17",
+          "address": "195.49.16.28",
+          "attempts": 113,
+          "active_hours": 24,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-16",
+          "address": "195.49.16.28",
+          "attempts": 103,
+          "active_hours": 24,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-18",
+          "address": "82.165.251.107",
+          "attempts": 83,
+          "active_hours": 16,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-15",
+          "address": "64.227.46.21",
+          "attempts": 45,
+          "active_hours": 12,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-19",
+          "address": "82.165.251.107",
+          "attempts": 44,
+          "active_hours": 11,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-15",
+          "address": "195.49.16.28",
+          "attempts": 43,
+          "active_hours": 10,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-18",
+          "address": "195.49.16.28",
+          "attempts": 42,
+          "active_hours": 9,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-18",
+          "address": "80.94.95.115",
+          "attempts": 34,
+          "active_hours": 17,
+          "usernames_tried": 19
+        },
+        {
+          "day": "2026-12-16",
+          "address": "2.57.121.112",
+          "attempts": 31,
+          "active_hours": 22,
+          "usernames_tried": 14
+        },
+        {
+          "day": "2026-12-15",
+          "address": "2.57.121.112",
+          "attempts": 30,
+          "active_hours": 21,
+          "usernames_tried": 14
+        },
+        {
+          "day": "2026-12-14",
+          "address": "64.227.46.21",
+          "attempts": 29,
+          "active_hours": 7,
+          "usernames_tried": 2
+        },
+        {
+          "day": "2026-12-17",
+          "address": "2.57.121.112",
+          "attempts": 29,
+          "active_hours": 21,
+          "usernames_tried": 13
+        },
+        {
+          "day": "2026-12-18",
+          "address": "2.57.121.112",
+          "attempts": 29,
+          "active_hours": 21,
+          "usernames_tried": 13
+        },
+        {
+          "day": "2026-12-16",
+          "address": "164.30.7.153",
+          "attempts": 28,
+          "active_hours": 20,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-18",
+          "address": "164.30.7.153",
+          "attempts": 28,
+          "active_hours": 19,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-15",
+          "address": "164.30.7.153",
+          "attempts": 27,
+          "active_hours": 20,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-18",
+          "address": "80.94.95.116",
+          "attempts": 25,
+          "active_hours": 14,
+          "usernames_tried": 12
+        },
+        {
+          "day": "2026-12-14",
+          "address": "164.30.7.153",
+          "attempts": 24,
+          "active_hours": 18,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-17",
+          "address": "164.30.7.153",
+          "attempts": 24,
+          "active_hours": 17,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-15",
+          "address": "2.57.121.25",
+          "attempts": 23,
+          "active_hours": 23,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-18",
+          "address": "2.57.121.25",
+          "attempts": 23,
+          "active_hours": 22,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-16",
+          "address": "2.57.121.25",
+          "attempts": 22,
+          "active_hours": 21,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-17",
+          "address": "2.57.121.25",
+          "attempts": 22,
+          "active_hours": 22,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-13",
+          "address": "164.30.7.153",
+          "attempts": 21,
+          "active_hours": 16,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-13",
+          "address": "2.57.121.25",
+          "attempts": 21,
+          "active_hours": 21,
+          "usernames_tried": 1
+        },
+        {
+          "day": "2026-12-15",
+          "address": "118.99.124.243",
+          "attempts": 21,
+          "active_hours": 7,
+          "usernames_tried": 11
+        },
+        {
+          "day": "2026-12-17",
+          "address": "118.99.124.243",
+          "attempts": 21,
+          "active_hours": 6,
+          "usernames_tried": 10
+        }
+      ]
+    },
+    "login_after_attacks": {
+      "technique": "T1078",
+      "addresses": 0
+    }
+  }
+}

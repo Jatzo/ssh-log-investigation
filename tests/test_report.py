@@ -52,7 +52,7 @@ def test_broken_bytes_in_a_username_do_not_crash():
 def test_breakin_log_counts_the_attacker_login():
     # breakin.log is made up, with documentation addresses only. 203.0.113.50
     # attacks 6 times and then logs in with a key; 198.51.100.7 is a normal
-    # login. It exists so the Splunk login-after-attacks detection has
+    # login. It exists so the login-after-attacks detection has
     # something to find. The report itself only counts.
     out = report(ROOT / "test-logs" / "breakin.log")
     assert "Unknown username tried:       9" in out
@@ -126,4 +126,12 @@ def test_an_sshd_line_whose_start_is_not_read_is_flagged(tmp_path):
     log.write_text("2024-12-13 07:00:00 host sshd[12]: Invalid user admin from 203.0.113.5 port 22\n")
     out = report(log)
     assert "      1  (start of line not read)" in out.splitlines()
+    assert "None." not in out
+
+
+def test_a_file_with_no_sshd_lines_does_not_look_clean(tmp_path):
+    log = tmp_path / "auth.log.gz"
+    log.write_bytes(b"\x1f\x8b\x08\x00 compressed\n")
+    out = report(log)
+    assert "No sshd lines in this file" in out
     assert "None." not in out
