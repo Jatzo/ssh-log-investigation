@@ -76,7 +76,7 @@ The investigation also showed where my hardening falls short. That is in "What I
    python figures.py auth.log fail2ban.log
    ```
 
-   It uses the same rules as my Splunk searches and gives the same totals. It also caught a mistake in this write-up. I had written that fail2ban never saw 265 addresses. The right number is 267: I had added up two groups and missed the two addresses that belonged to both.
+   It uses the same rules as my Splunk searches. On this week's logs the totals match Splunk, which I checked by hand. The script does not compare them itself, so new logs would need the same check. It also caught a mistake in this write-up. I had written that fail2ban never saw 265 addresses. The right number is 267: I had added up two groups and missed the two addresses that belonged to both.
 
 These are the lines that matter. My hostname is replaced with `server`:
 
