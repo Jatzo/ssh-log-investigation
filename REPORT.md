@@ -59,7 +59,7 @@ fail2ban is set to ban an address for 10 minutes after 5 failures within 10 minu
 
 I found three gaps.
 
-**It ignores real usernames with no key.** In its default mode, fail2ban's SSH filter only counts a real-username attempt when it hits the try limit. It ignored the other three endings all week. So three of the top 10 attackers were seen 0 times and banned 0 times: 171.253.169.139 (326 attempts), 195.49.16.28 (301) and 82.165.251.107 (127). 265 addresses only ever tried real usernames and closed or dropped the connection. fail2ban saw none of them.
+**It ignores real usernames with no key.** In its default mode, fail2ban's SSH filter only counts a real-username attempt when it hits the try limit. It ignored the other three endings all week. So three of the top 10 attackers were seen 0 times and banned 0 times: 171.253.169.139 (326 attempts), 195.49.16.28 (301) and 82.165.251.107 (127). 267 addresses only ever tried real usernames and closed or dropped the connection. fail2ban saw none of them.
 
 **Slow attackers never reach the limit.** I counted the most attempts each address made inside any 10-minute window:
 

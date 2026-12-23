@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1826" width="1200" height="1826" role="img" aria-label="Infographic: 6,901 SSH attempts on my server in a week, nobody got in">
 <title>SSH attacks on my server, 13 to 19 December 2026</title>
-<desc>6,901 attempts from 521 addresses, nobody got in. 2,962 unknown usernames, 3,939 real usernames. Busiest hour 09:00 (416). fail2ban banned 30 of 521 addresses and never saw 265.</desc>
+<desc>6,901 attempts from 521 addresses, nobody got in. 2,962 unknown usernames, 3,939 real usernames. Busiest hour 09:00 (416). fail2ban banned 30 of 521 addresses and never saw 267.</desc>
 <style>
   :root, svg {
     --surface: #0d1117; --ink: #f0f6fc; --muted: #9198a1; --rule: #3d444d;
@@ -117,7 +117,7 @@
 <text x="56" y="1106" class="small" text-anchor="start">Set to ban for 10 minutes after 5 failures within 10 minutes.</text>
 <text x="56" y="1160" class="big" text-anchor="start">30 of 521</text>
 <text x="56" y="1188" class="small" text-anchor="start">attacking addresses banned all week</text>
-<text x="56" y="1244" class="big alert" text-anchor="start">265</text>
+<text x="56" y="1244" class="big alert" text-anchor="start">267</text>
 <text x="56" y="1272" class="small" text-anchor="start">addresses only ever tried real usernames</text>
 <text x="56" y="1298" class="small" text-anchor="start">and dropped the connection. fail2ban's</text>
 <text x="56" y="1324" class="small" text-anchor="start">default filter skips those lines, so it</text>

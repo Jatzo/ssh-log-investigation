@@ -19,7 +19,7 @@ The Splunk dashboard and detection results are in [the Splunk export (PDF)](splu
 
 - **6,901 attempts from 521 addresses in a week. Nobody got in.** Every login was one of mine, with a key.
 - **2,962 used a username that does not exist. 3,939 used a real one. 3,916 of those were root.** The server refuses root, so those could never have worked.
-- **fail2ban banned 30 of the 521 addresses.** In its default mode it ignored most real-username attempts, so it never saw 265 addresses. Slow attackers stayed under its limit all week.
+- **fail2ban banned 30 of the 521 addresses.** In its default mode it ignored most real-username attempts, so it never saw 267 addresses. Slow attackers stayed under its limit all week.
 - **I wrote two detections for what it missed**, one for slow brute force and one for a login after attacks.
 
 ## Setup
