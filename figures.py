@@ -229,6 +229,8 @@ def work_out(log: AuthLog, fail2ban: Fail2banLog) -> tuple[dict[str, Any], list[
         "logins": {
             "with_key": log.logged_in_key,
             "with_password": log.logged_in_password,
+            "with_other_method": len(log.logins) - log.logged_in_key - log.logged_in_password,
+            "as_root": sum(login.username == "root" for login in log.logins),
             "failed_passwords": log.failed_password,
             "addresses": len({login.ip for login in log.logins}),
             "usernames": len({login.username for login in log.logins}),

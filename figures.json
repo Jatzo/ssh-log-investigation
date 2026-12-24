@@ -274,6 +274,8 @@
   "logins": {
     "with_key": 10,
     "with_password": 0,
+    "with_other_method": 0,
+    "as_root": 0,
     "failed_passwords": 0,
     "addresses": 1,
     "usernames": 1,

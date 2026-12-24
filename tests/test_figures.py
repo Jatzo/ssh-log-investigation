@@ -126,6 +126,18 @@ def test_an_address_or_username_that_logged_in_is_never_written(tmp_path):
     assert json.loads(written)["detections"]["slow_brute_force"]["addresses"] == 1
 
 
+def test_logins_are_counted_by_method_and_root_logins_are_noted(tmp_path):
+    auth = [
+        invalid(START, "203.0.113.1"),
+        login(START, "203.0.113.50"),
+        login(START, "203.0.113.50", method="password"),
+        login(START, "203.0.113.50", "root", "keyboard-interactive/pam"),
+    ]
+    logins = figures(tmp_path, auth, [found(START, "203.0.113.1")])["logins"]
+    assert (logins["with_key"], logins["with_password"], logins["with_other_method"]) == (1, 1, 1)
+    assert logins["as_root"] == 1
+
+
 def test_a_login_line_that_cannot_be_read_stops_the_run(tmp_path):
     cut_short = f"{START.isoformat()}+00:00 server sshd[1]: Accepted publickey for deploy"
     odd_start = "2026-12-13 07:00:00 server sshd[1]: Accepted publickey for deploy from 203.0.113.50 port 1 ssh2"
