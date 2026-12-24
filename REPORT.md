@@ -104,5 +104,6 @@ Both results are in the Splunk export, [`splunk/dashboard-export.pdf`](splunk/da
 - **I first wrote that fail2ban never saw 265 addresses.** The right number is 267. 160 of them only ever closed the connection and 105 only ever disconnected, which I added up. Two did both and were left out. `figures.py` found it.
 - **`figures.json` holds the log figures only.** The first-count totals, the AbuseIPDB figures (including the 554 attempts from one operator) and the server settings are not in it. Neither are the split of the 20 lines with no pattern or the 160 and 105 above.
 - **`fail2ban.log` runs an hour past `auth.log`.** Its last line is 11:27 on the 19th, so fail2ban saw 165 attempts from 164.30.7.153 while `auth.log` holds 164. Splunk and `figures.py` both count the whole log.
+- **The number check covers the README and the infographic, not this report.** A wrong number here would not fail a test.
 - **Python and Splunk treat undated lines differently.** Older Ubuntu logs have no year in the time. Splunk guesses one. `figures.py` leaves both detections unchecked and says so. It refuses a log where no line has a year. My log has none of these lines.
 - **My own failed logins would count as attacks.** A typo in my username would look like any other attempt. In this week none came from my address.

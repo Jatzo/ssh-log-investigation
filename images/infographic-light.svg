@@ -1,13 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1826" width="1200" height="1826" role="img" aria-label="Infographic: 6,901 SSH attempts on my server in a week, nobody got in">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1826" width="1200" height="1826" role="img" aria-label="Infographic: 6,901 SSH attempts on my server, nobody got in">
 <title>SSH attacks on my server, 13 to 19 December 2026</title>
 <desc>6,901 attempts from 521 addresses, nobody got in. 2,962 unknown usernames, 3,939 real usernames. Busiest hour 09:00 (416). fail2ban banned 30 of 521 addresses and never saw 267.</desc>
 <style>
-  :root, svg {
-    --surface: #ffffff; --ink: #1f2328; --muted: #59636e; --rule: #d1d9e0;
-    --track: #eff2f5; --s1: #257de0; --s2: #f47230; --hour: #257de0;
-    --hour-peak: #0e3d7e; --alert: #cf222e;
-    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
-  }
+  :root, svg { --surface: #ffffff; --ink: #1f2328; --muted: #59636e; --rule: #d1d9e0; --track: #eff2f5; --s1: #257de0; --s2: #f47230; --hour-peak: #0e3d7e; --alert: #cf222e; --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif; }
   text { font-family: var(--font); fill: var(--ink); font-variant-numeric: tabular-nums; }
   .label { font-size: 20px; fill: var(--muted); }
   .head { font-size: 46px; font-weight: 700; }
@@ -21,15 +16,14 @@
   .rule { stroke: var(--rule); stroke-width: 1; }
   .bg { fill: var(--surface); }
   .s1 { fill: var(--s1); } .s2 { fill: var(--s2); } .track { fill: var(--track); }
-  .hour { fill: var(--hour); } .peak { fill: var(--hour-peak); }
+  .peak { fill: var(--hour-peak); }
 </style>
 <rect width="1200" height="1826" class="bg"/>
 <text x="56" y="72" class="label" text-anchor="start">SSH log investigation of my own Ubuntu server, 13 to 19 December 2026</text>
 <text x="56" y="136" class="head" text-anchor="start">6,901 attempts to get in. Nobody did.</text>
-<text x="56" y="176" class="body" text-anchor="start">521 addresses tried for a week. The server only accepts keys, so there was never a password to guess.</text>
+<text x="56" y="176" class="body" text-anchor="start">521 addresses tried. The server only accepts keys, so there was never a password to guess.</text>
 <line x1="56" y1="216" x2="1144" y2="216" class="rule"/>
 <text x="56" y="264" class="title" text-anchor="start">Attacks by kind</text>
-<text x="640" y="264" class="title" text-anchor="start">Usernames tried most</text>
 <rect x="56" y="292" width="222" height="36" rx="4" class="s1"/>
 <rect x="280" y="292" width="296" height="36" rx="4" class="s2"/>
 <rect x="56" y="354" width="14" height="14" rx="3" class="s1"/>
@@ -38,6 +32,7 @@
 <text x="80" y="396" class="body" text-anchor="start">3,939 with a real username but no key</text>
 <text x="56" y="436" class="small" text-anchor="start">3,916 of all attempts were on root, which the server</text>
 <text x="56" y="462" class="small" text-anchor="start">refuses outright.</text>
+<text x="640" y="264" class="title" text-anchor="start">Usernames tried most</text>
 <text x="640" y="305" class="body" text-anchor="start">root</text>
 <rect x="732" y="293" width="348" height="16" rx="4" class="track"/>
 <rect x="732" y="293" width="348" height="16" rx="4" class="s1"/>
@@ -64,38 +59,38 @@
 <text x="1144" y="475" class="num" text-anchor="end">40</text>
 <line x1="56" y1="502" x2="1144" y2="502" class="rule"/>
 <text x="56" y="550" class="title" text-anchor="start">Attacks by hour of the day (UTC)</text>
-<rect x="59.0" y="635" width="39.3" height="101" rx="4" class="hour"><title>00:00 279</title></rect>
+<rect x="59.0" y="635" width="39.3" height="101" rx="4" class="s1"><title>00:00 279</title></rect>
 <text x="79" y="758" class="small" text-anchor="middle">00:00</text>
-<rect x="104.3" y="612" width="39.3" height="124" rx="4" class="hour"><title>01:00 344</title></rect>
-<rect x="149.7" y="588" width="39.3" height="148" rx="4" class="hour"><title>02:00 410</title></rect>
-<rect x="195.0" y="590" width="39.3" height="146" rx="4" class="hour"><title>03:00 404</title></rect>
+<rect x="104.3" y="612" width="39.3" height="124" rx="4" class="s1"><title>01:00 344</title></rect>
+<rect x="149.7" y="588" width="39.3" height="148" rx="4" class="s1"><title>02:00 410</title></rect>
+<rect x="195.0" y="590" width="39.3" height="146" rx="4" class="s1"><title>03:00 404</title></rect>
 <text x="215" y="758" class="small" text-anchor="middle">03:00</text>
-<rect x="240.3" y="627" width="39.3" height="109" rx="4" class="hour"><title>04:00 302</title></rect>
-<rect x="285.7" y="615" width="39.3" height="121" rx="4" class="hour"><title>05:00 336</title></rect>
-<rect x="331.0" y="602" width="39.3" height="134" rx="4" class="hour"><title>06:00 372</title></rect>
+<rect x="240.3" y="627" width="39.3" height="109" rx="4" class="s1"><title>04:00 302</title></rect>
+<rect x="285.7" y="615" width="39.3" height="121" rx="4" class="s1"><title>05:00 336</title></rect>
+<rect x="331.0" y="602" width="39.3" height="134" rx="4" class="s1"><title>06:00 372</title></rect>
 <text x="351" y="758" class="small" text-anchor="middle">06:00</text>
-<rect x="376.3" y="635" width="39.3" height="101" rx="4" class="hour"><title>07:00 279</title></rect>
-<rect x="421.7" y="616" width="39.3" height="120" rx="4" class="hour"><title>08:00 334</title></rect>
+<rect x="376.3" y="635" width="39.3" height="101" rx="4" class="s1"><title>07:00 279</title></rect>
+<rect x="421.7" y="616" width="39.3" height="120" rx="4" class="s1"><title>08:00 334</title></rect>
 <rect x="467.0" y="586" width="39.3" height="150" rx="4" class="peak"><title>09:00 416</title></rect>
 <text x="487" y="758" class="small" text-anchor="middle">09:00</text>
-<rect x="512.3" y="587" width="39.3" height="149" rx="4" class="hour"><title>10:00 414</title></rect>
-<rect x="557.7" y="630" width="39.3" height="106" rx="4" class="hour"><title>11:00 294</title></rect>
-<rect x="603.0" y="647" width="39.3" height="89" rx="4" class="hour"><title>12:00 246</title></rect>
+<rect x="512.3" y="587" width="39.3" height="149" rx="4" class="s1"><title>10:00 414</title></rect>
+<rect x="557.7" y="630" width="39.3" height="106" rx="4" class="s1"><title>11:00 294</title></rect>
+<rect x="603.0" y="647" width="39.3" height="89" rx="4" class="s1"><title>12:00 246</title></rect>
 <text x="623" y="758" class="small" text-anchor="middle">12:00</text>
-<rect x="648.3" y="655" width="39.3" height="81" rx="4" class="hour"><title>13:00 225</title></rect>
-<rect x="693.7" y="648" width="39.3" height="88" rx="4" class="hour"><title>14:00 245</title></rect>
-<rect x="739.0" y="674" width="39.3" height="62" rx="4" class="hour"><title>15:00 172</title></rect>
+<rect x="648.3" y="655" width="39.3" height="81" rx="4" class="s1"><title>13:00 225</title></rect>
+<rect x="693.7" y="648" width="39.3" height="88" rx="4" class="s1"><title>14:00 245</title></rect>
+<rect x="739.0" y="674" width="39.3" height="62" rx="4" class="s1"><title>15:00 172</title></rect>
 <text x="759" y="758" class="small" text-anchor="middle">15:00</text>
-<rect x="784.3" y="657" width="39.3" height="79" rx="4" class="hour"><title>16:00 218</title></rect>
-<rect x="829.7" y="634" width="39.3" height="102" rx="4" class="hour"><title>17:00 284</title></rect>
-<rect x="875.0" y="664" width="39.3" height="72" rx="4" class="hour"><title>18:00 201</title></rect>
+<rect x="784.3" y="657" width="39.3" height="79" rx="4" class="s1"><title>16:00 218</title></rect>
+<rect x="829.7" y="634" width="39.3" height="102" rx="4" class="s1"><title>17:00 284</title></rect>
+<rect x="875.0" y="664" width="39.3" height="72" rx="4" class="s1"><title>18:00 201</title></rect>
 <text x="895" y="758" class="small" text-anchor="middle">18:00</text>
-<rect x="920.3" y="681" width="39.3" height="55" rx="4" class="hour"><title>19:00 153</title></rect>
-<rect x="965.7" y="670" width="39.3" height="66" rx="4" class="hour"><title>20:00 183</title></rect>
-<rect x="1011.0" y="662" width="39.3" height="74" rx="4" class="hour"><title>21:00 205</title></rect>
+<rect x="920.3" y="681" width="39.3" height="55" rx="4" class="s1"><title>19:00 153</title></rect>
+<rect x="965.7" y="670" width="39.3" height="66" rx="4" class="s1"><title>20:00 183</title></rect>
+<rect x="1011.0" y="662" width="39.3" height="74" rx="4" class="s1"><title>21:00 205</title></rect>
 <text x="1031" y="758" class="small" text-anchor="middle">21:00</text>
-<rect x="1056.3" y="630" width="39.3" height="106" rx="4" class="hour"><title>22:00 294</title></rect>
-<rect x="1101.7" y="631" width="39.3" height="105" rx="4" class="hour"><title>23:00 291</title></rect>
+<rect x="1056.3" y="630" width="39.3" height="106" rx="4" class="s1"><title>22:00 294</title></rect>
+<rect x="1101.7" y="631" width="39.3" height="105" rx="4" class="s1"><title>23:00 291</title></rect>
 <text x="487" y="576" class="num" text-anchor="middle">416 at 09:00</text>
 <text x="940" y="671" class="num" text-anchor="middle">153</text>
 <line x1="56" y1="784" x2="1144" y2="784" class="rule"/>
@@ -116,12 +111,12 @@
 <text x="56" y="1076" class="title" text-anchor="start">Where fail2ban fell short</text>
 <text x="56" y="1106" class="small" text-anchor="start">Set to ban for 10 minutes after 5 failures within 10 minutes.</text>
 <text x="56" y="1160" class="big" text-anchor="start">30 of 521</text>
-<text x="56" y="1188" class="small" text-anchor="start">attacking addresses banned all week</text>
+<text x="56" y="1188" class="small" text-anchor="start">attacking addresses banned</text>
 <text x="56" y="1244" class="big alert" text-anchor="start">267</text>
-<text x="56" y="1272" class="small" text-anchor="start">addresses only ever tried real usernames</text>
-<text x="56" y="1298" class="small" text-anchor="start">and dropped the connection. fail2ban's</text>
-<text x="56" y="1324" class="small" text-anchor="start">default filter skips those lines, so it</text>
-<text x="56" y="1350" class="small" text-anchor="start">never saw them.</text>
+<text x="56" y="1272" class="small" text-anchor="start">attacking addresses it never saw. Its</text>
+<text x="56" y="1298" class="small" text-anchor="start">default filter skips a real username</text>
+<text x="56" y="1324" class="small" text-anchor="start">with no key, unless the attempt hits the</text>
+<text x="56" y="1350" class="small" text-anchor="start">try limit.</text>
 <text x="640" y="1142" class="body strong" text-anchor="start">Slow attackers never reached the limit</text>
 <text x="640" y="1176" class="small" text-anchor="start">Address</text>
 <text x="890" y="1176" class="small" text-anchor="end">Seen</text>
@@ -145,7 +140,7 @@
 <text x="640" y="1326" class="small" text-anchor="start">Bursty attackers were caught, then came back when</text>
 <text x="640" y="1352" class="small" text-anchor="start">each ban ran out.</text>
 <line x1="56" y1="1406" x2="1144" y2="1406" class="rule"/>
-<text x="56" y="1454" class="title" text-anchor="start">Two detections I wrote in Splunk</text>
+<text x="56" y="1454" class="title" text-anchor="start">Two detections I wrote</text>
 <text x="56.0" y="1490" class="body strong" text-anchor="start">Slow SSH brute force</text>
 <text x="56.0" y="1514" class="small" text-anchor="start">MITRE ATT&amp;CK T1110</text>
 <text x="56.0" y="1546" class="body" text-anchor="start">20 or more tries in a day, spread over 6 or</text>
@@ -159,7 +154,7 @@
 <text x="600.0" y="1614" class="small" text-anchor="start">Nothing on my real log. On a made-up test log it</text>
 <text x="600.0" y="1640" class="small" text-anchor="start">flags the one attacker that gets in.</text>
 <line x1="56" y1="1674" x2="1144" y2="1674" class="rule"/>
-<text x="56" y="1714" class="small" text-anchor="start">Counted from my server's auth.log and fail2ban.log with ssh_report.py and Splunk.</text>
+<text x="56" y="1714" class="small" text-anchor="start">Counted from my server's auth.log and fail2ban.log with figures.py.</text>
 <text x="56" y="1764" class="small" text-anchor="start">The Splunk export shows my first count (6,486 attempts, 410 addresses). Re-run with the corrected searches,</text>
 <text x="56" y="1790" class="small" text-anchor="start">Splunk matches the totals here exactly.</text>
 </svg>

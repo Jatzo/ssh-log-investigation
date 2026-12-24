@@ -35,6 +35,7 @@ flowchart LR
     B --> C[ssh_report.py, figures.py<br>Python]
     B --> D[Splunk Free<br>SPL searches]
     C --> E[figures.json]
+    E --> H[Infographic and<br>README number check]
     C --> F[Two detections<br>T1110, T1078]
     D --> F
     D --> G[Totals checked by hand<br>against Python]
@@ -79,6 +80,8 @@ The investigation also showed where my hardening falls short. That is in "What I
    ```
 
    It uses the same rules as my Splunk searches. On this week's logs the totals match Splunk, which I checked by hand. The script does not compare them itself, so new logs would need the same check. It also caught a mistake in this write-up. I had written that fail2ban never saw 265 addresses. The right number is 267: I had added up two groups and missed the two addresses that belonged to both.
+8. Wrote `infographic.py`, which draws the picture at the top of this page from the figures file. About a third of its numbers used to be typed in by hand. It refuses to draw if the figures show that an attacker got in, because the headline says nobody did.
+9. Added a test for this page. Every number in digits here, outside the code and log samples, must match the figures file or be on a short list of numbers that do not come from the logs, such as settings. A wrong number, an old one or a new one that nobody has listed fails the test.
 
 These are the lines that matter. My hostname is replaced with `server`:
 
@@ -97,7 +100,7 @@ The first is an unknown username. The second is a real username with no key, the
 
 **A small group was busier than the rest.** The top 10 of 521 addresses made 1,696 attempts, a quarter of the week. The busiest, 171.253.169.139, made 326, all as root. 2.57.121.112 tried 87 different usernames.
 
-**fail2ban only catches attackers in a hurry.** Bursty attackers were banned, then came back when each ban ran out: 117.72.158.83 was banned 10 times. Slow ones never reached the limit:
+**fail2ban only catches attackers in a hurry.** Bursty attackers were banned, then came back when each ban ran out: 193.47.62.152 was banned 13 times. Slow ones never reached the limit:
 
 | Address | Attempts fail2ban saw | Most in 10 minutes | Bans |
 |---|---|---|---|
@@ -161,9 +164,11 @@ With no path it reads `auth.log` next to the script. The last section lists any 
 
 `python figures.py auth.log fail2ban.log` writes the figures to `figures.json`. An address or username that has logged in is never written to that file, because it could be the owner's. It stops without writing anything if a log is missing, is the wrong kind, has no full dates, does not cover the same days as the other or has a login line it cannot read.
 
+`python infographic.py` draws both versions of the infographic from `figures.json`. Run it after `figures.py`.
+
 `test-logs/` holds a broken log and an empty one, to show it copes with junk lines, a bad timestamp and no data. An attack line with a bad time still counts in the totals; it is only left out of the hourly chart. It also holds `breakin.log`, a made-up log in which one attacker gets in, so the login-after-attacks detection has something to find, in Splunk and in `figures.py`. `unknown.log` holds lines the report has no pattern for, to show they are flagged with no username or address printed. The addresses in all four are documentation addresses, not real ones.
 
-Run the tests with `python -m pytest`. They need pytest.
+Run the tests with `python -m pytest`. They need pytest. If a figure changes, they fail until this page and the infographic match it.
 
 The raw logs from my server are not in this repo: they hold my own address and username.
 
@@ -171,11 +176,11 @@ The raw logs from my server are not in this repo: they hold my own address and u
 
 Most of this investigation was done by hand: I ran the script, rebuilt the counts in Splunk, matched the attacking addresses against fail2ban's bans and copied the figures into this page. I am automating it in stages, one at a time, so each step is tested before the next starts.
 
-**Stages 1 and 2 of 6 are done.**
+**Stages 1, 2 and 3 of 6 are done.**
 
 - [x] **Stage 1, done.** **Flag lines the report cannot read.** The report lists every sshd line it has no pattern for, so a missed kind of attack shows up instead of going uncounted.
 - [x] **Stage 2, done.** **One command for every figure.** `figures.py` does the fail2ban matching, the 10-minute windows and both detections, then writes the figures to one file.
-- [ ] **Stage 3.** **Check the page against that file.** Generate the infographic from the figures file and add a test that fails if a number in this README does not match it.
+- [x] **Stage 3, done.** **Check the page against that file.** `infographic.py` draws the infographic from the figures file. A test fails if a number in this README does not match it.
 - [ ] **Stage 4.** **Collect the logs on a schedule.** A cron job copies `auth.log` and `fail2ban.log` off the server, so no one has to fetch them. I have not yet decided whether the pipeline runs on the server or on my PC.
 - [ ] **Stage 5.** **A weekly report.** Each week the pipeline writes a summary of the attacks, as a file or an email.
 - [ ] **Stage 6.** **A live SIEM, maybe.** Wazuh or Elastic, for alerts as attacks happen instead of once a week. Only if the weekly report shows it would be worth it.
