@@ -34,7 +34,6 @@ def from_figures(figures):
         date_range(figures),
         f"{total:,} SSH attempts from {addresses} addresses",
         f"{total:,} attempts from {addresses} addresses in a week",
-        f"higher than the {total:,} shown here",
         f"{attempts['unknown_username']:,} used a username that does not exist",
         f"{attempts['real_username']:,} used a real one",
         f"{attempts['real_username_root']:,} of those were root",

@@ -72,7 +72,7 @@ The investigation also showed where my hardening falls short. That is in "What I
 5. Wrote the two detections and a made-up break-in log to prove the second one fires.
 6. Made the script list every sshd line it has no pattern for. My first count missed 415 real-username attempts because sshd logs them in four different ways and I only knew one. Nothing warned me. Now a kind of line it does not know is printed at the end of the report, by its first two words with names and addresses hidden, instead of going quietly uncounted.
 
-   On the real log it flags 20 lines. Nineteen are protocol errors, dropped connections and penalty notices, not login attempts. One is a failed key login on root from an attacker that none of my patterns count, so the true total is one higher than the 6,901 shown here.
+   On the real log it flags 20 lines. Nineteen are protocol errors, dropped connections and penalty notices, not login attempts. One is a failed key login on root, but the same connection also logged `Connection closed by`, so it is already counted.
 7. Wrote `figures.py`, one command that works out the log figures on this page and writes them to [figures.json](figures.json):
 
    ```
