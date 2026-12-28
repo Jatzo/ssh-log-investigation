@@ -76,6 +76,8 @@ NOT_LOG_FIGURES = [
     f"{SPLUNK_CHECKED['banned']} banned",
     "I had written that fail2ban never saw 265 addresses",
     "open to the internet on port 22",
+    "the copy I took on 19 December",
+    "the early hours of 20 December, so it holds 7,858 attempts",
     "Bans an address for 10 minutes",
     "each address's busiest 10-minute window",
     "the most attempts each address made in any 10-minute window",
@@ -86,7 +88,7 @@ NOT_LOG_FIGURES = [
     "such as 20 failures in a day",
     "Python 3 (",
     "Python 3.11 or newer",
-    "Stages 1, 2 and 3 of 6 are done",
+    "Stages 1 to 4 of 6 are done",
     *(f"Stage {number}" for number in range(1, 7)),
 ]
 

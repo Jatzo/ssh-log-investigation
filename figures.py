@@ -69,6 +69,16 @@ def read_fail2ban_log(path: Path) -> Fail2banLog:
     return Fail2banLog(total, min(times), max(times), found, bans)
 
 
+def cover_same_days(first: datetime, last: datetime, other_first: datetime, other_last: datetime) -> bool:
+    """Whether two logs can be matched. Up to a day's difference at each end is let through.
+
+    A shorter fail2ban log makes attackers look unseen. A longer one adds bans
+    from other weeks.
+    """
+    overlap = first <= other_last and other_first <= last
+    return overlap and max(abs(other_first - first), abs(other_last - last)) <= timedelta(days=1)
+
+
 def ranked(counts: Counter) -> list[tuple[str, int]]:
     """Highest first. Ties go in name order, so the file does not change between runs."""
     return sorted(counts.items(), key=lambda item: (-item[1], item[0]))
@@ -288,12 +298,7 @@ def main() -> None:
     fail2ban = read_fail2ban_log(fail2ban_path)
     if not log.first_time:
         stop(f"{auth_path} has no full dates, so it cannot be matched to fail2ban's log.")
-    # A shorter fail2ban log makes attackers look unseen. A longer one adds bans
-    # from other weeks. Up to a day's difference at each end is let through.
-    overlap = log.first_time <= fail2ban.last_time and fail2ban.first_time <= log.last_time
-    start_gap = abs(fail2ban.first_time - log.first_time)
-    end_gap = abs(fail2ban.last_time - log.last_time)
-    if not overlap or max(start_gap, end_gap) > timedelta(days=1):
+    if not cover_same_days(log.first_time, log.last_time, fail2ban.first_time, fail2ban.last_time):
         stop("The two logs do not cover the same days, so matching them would mislead. Nothing was written.")
 
     figures, broke_in = work_out(log, fail2ban)
