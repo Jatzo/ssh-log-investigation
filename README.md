@@ -195,9 +195,9 @@ Run the tests with `python -m pytest`. They need pytest. If a figure changes, th
 
 The raw logs from my server are not in this repo: they hold my own address and username.
 
-## What I plan to automate next
+## How I automated it
 
-Most of this investigation was done by hand: I ran the script, rebuilt the counts in Splunk, matched the attacking addresses against fail2ban's bans and copied the figures into this page. I am automating it in stages, one at a time, so each step is tested before the next starts.
+Most of this investigation was done by hand: I ran the script, rebuilt the counts in Splunk, matched the attacking addresses against fail2ban's bans and copied the figures into this page. I automated it in stages, one at a time, so each step was tested before the next one started.
 
 **Stages 1 to 5 of 6 are done.**
 
