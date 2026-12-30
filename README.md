@@ -86,6 +86,13 @@ The investigation also showed where my hardening falls short. That is in "What I
 10. Wrote `collect.py`, which fetches the logs from the server over SSH. `schedule.ps1` sets my PC to do it every Sunday. The server starts new logs each week and keeps the last four, so the first run brought back a month. Each week gets its own folder and its own figures file. I run it on my PC so that nothing new is installed on a server that is under attack.
 11. Wrote `weekly.py`, which opens a report on my PC after each fetch. The first thing it answers is whether every login was mine. I give it a list of my own keys and addresses. A login has to match both or it gets a warning, so a stolen key shows up even if it works at the first try. A warning comes back every week until I mark that login as dealt with.
 
+    This is the report on made-up logs in which a stranger gets in. My real one stays private:
+
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="images/weekly-report-dark.png">
+      <img src="images/weekly-report-light.png" alt="The weekly report on made-up logs. The heading says to check these logins. Below it, a warning names a login from an address and a key that are not on the known list, then a table compares each week." width="100%">
+    </picture>
+
 These are the lines that matter. My hostname is replaced with `server`:
 
 ```
