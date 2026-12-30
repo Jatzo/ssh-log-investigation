@@ -88,7 +88,7 @@ NOT_LOG_FIGURES = [
     "such as 20 failures in a day",
     "Python 3 (",
     "Python 3.11 or newer",
-    "Stages 1 to 4 of 6 are done",
+    "Stages 1 to 5 of 6 are done",
     *(f"Stage {number}" for number in range(1, 7)),
 ]
 

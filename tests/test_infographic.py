@@ -103,6 +103,7 @@ def test_slow_attackers_were_seen_and_never_reached_the_limit():
 @pytest.mark.parametrize("first, last, expected", [
     ("2026-12-13 00:04:42", "2026-12-19 10:24:59", "13 to 19 December 2026"),
     ("2026-12-28 00:00:00", "2027-01-03 00:00:00", "28 December 2026 to 3 January 2027"),
+    ("2026-11-29 00:00:00", "2026-12-06 00:00:00", "29 November to 6 December 2026"),
     ("2026-12-13 00:00:00", "2026-12-13 23:00:00", "13 December 2026"),
 ])
 def test_the_dates_read_naturally(first, last, expected):

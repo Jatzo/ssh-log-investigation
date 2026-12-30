@@ -105,6 +105,7 @@ Both results are in the Splunk export, [`splunk/dashboard-export.pdf`](splunk/da
 - **`figures.json` holds the log figures only.** The first-count totals, the AbuseIPDB figures (including the 554 attempts from one operator) and the server settings are not in it. Neither are the split of the 20 lines with no pattern or the 160 and 105 above.
 - **`fail2ban.log` runs an hour past `auth.log`.** Its last line is 11:27 on the 19th, so fail2ban saw 165 attempts from 164.30.7.153 while `auth.log` holds 164. Splunk and `figures.py` both count the whole log.
 - **The number check covers the README and the infographic, not this report.** A wrong number here would not fail a test.
-- **The weekly run only warns about a login from an address that has attacked before.** Someone who got in with a stolen key at the first try would not be flagged.
+- **The weekly report trusts my key when it is used from my address.** Someone on my own network with my key would look like me. Any other login gets a warning.
+- **The weekly report is up to a week late.** It reads finished weeks, so a login on a Monday shows up the next Sunday. An intruder who became root could delete their own login lines before then, so a quiet report does not prove nobody got in.
 - **Python and Splunk treat undated lines differently.** Older Ubuntu logs have no year in the time. Splunk guesses one. `figures.py` leaves both detections unchecked and says so. It refuses a log where no line has a year. My log has none of these lines.
 - **My own failed logins would count as attacks.** A typo in my username would look like any other attempt. In this week none came from my address.

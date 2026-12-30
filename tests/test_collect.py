@@ -35,10 +35,6 @@ def fail2ban_log(start, ip="203.0.113.1", days=7):
 STARTED = b"2026-12-06 00:00:00,000 fail2ban.server [9]: INFO Starting\n2026-12-13 00:00:00,000 fail2ban.server [9]: INFO Exiting\n"
 
 
-def key_login(time, ip="203.0.113.1"):
-    return f"{time.isoformat()}+00:00 server sshd[1]: Accepted publickey for deploy from {ip} port 1 ssh2\n".encode()
-
-
 def week(number, start, **options):
     files = {f"auth.log.{number}": auth_log(start, **options), f"fail2ban.log.{number}": fail2ban_log(start, **options)}
     if number == 1:
@@ -133,34 +129,43 @@ def test_a_refused_week_fails_only_the_run_that_fetched_it(tmp_path, server, cap
     assert "Still no figures: 2026-12-06_to_2026-12-13" in capsys.readouterr().out
 
 
-def test_an_attacker_that_logs_in_fails_the_run_and_is_named(tmp_path, server, capsys):
-    server.update(week(1, FIRST))
-    server["auth.log.1"] += key_login(FIRST + timedelta(days=1))
-    problems = collect.collect("server", tmp_path)
-    assert problems == ["2026-12-06_to_2026-12-13: an address that attacked also logged in: 203.0.113.1. Check it now."]
-    assert (tmp_path / "2026-12-06_to_2026-12-13" / "figures.json").exists()
-    assert collect.collect("server", tmp_path) == []
-
-
-def test_a_login_is_compared_with_the_attackers_of_earlier_weeks(tmp_path, server):
-    server.update({**week(2, FIRST), **week(1, SECOND, ip="203.0.113.2")})
-    server["auth.log.1"] += key_login(SECOND + timedelta(days=1))
-    problems = collect.collect("server", tmp_path)
-    assert len(problems) == 1 and problems[0].startswith("2026-12-13_to_2026-12-20") and "203.0.113.1." in problems[0]
-
-
 @pytest.mark.parametrize("fail2ban", [
     None, b"", b"\x1f\x8b broken", STARTED, fail2ban_log(FIRST - timedelta(days=7)),
     b"2026-13-45 99:00:00,000 fail2ban.filter [9]: INFO x\n",
 ])
-def test_a_bad_fail2ban_log_never_costs_the_auth_log_or_hides_a_login(tmp_path, server, fail2ban):
-    server["auth.log.1"] = auth_log(FIRST) + key_login(FIRST + timedelta(days=1))
+def test_a_bad_fail2ban_log_never_costs_the_auth_log(tmp_path, server, fail2ban):
+    server["auth.log.1"] = auth_log(FIRST)
     if fail2ban is not None:
         server["fail2ban.log.1"] = fail2ban
     problems = collect.collect("server", tmp_path)
     assert (tmp_path / "2026-12-06_to_2026-12-13" / "auth.log").read_bytes() == server["auth.log.1"]
-    assert any("also logged in: 203.0.113.1" in problem for problem in problems)
     assert any("fail2ban" in problem for problem in problems)
+
+
+def test_a_fail2ban_log_that_turns_up_later_is_added_to_its_week(tmp_path, server):
+    server.update({"auth.log.1": auth_log(FIRST), "fail2ban.log.1": b""})
+    assert len(collect.collect("server", tmp_path)) == 1
+    server["fail2ban.log.1"] = fail2ban_log(FIRST)
+    assert collect.collect("server", tmp_path) == []
+    assert (tmp_path / "2026-12-06_to_2026-12-13" / "figures.json").exists()
+
+
+def test_a_fail2ban_log_cut_short_while_being_added_is_written_again(tmp_path, server, monkeypatch):
+    server.update({"auth.log.1": auth_log(FIRST), "fail2ban.log.1": b""})
+    collect.collect("server", tmp_path)
+    server["fail2ban.log.1"] = fail2ban_log(FIRST)
+    real = Path.write_bytes
+
+    def disk_full(path, content):
+        if "fail2ban" in path.name:
+            real(path, content[:20])
+            raise OSError("disk full")
+        return real(path, content)
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "write_bytes", disk_full)
+        assert "disk full" in " ".join(collect.collect("server", tmp_path))
+    assert collect.collect("server", tmp_path) == []
+    assert (tmp_path / "2026-12-06_to_2026-12-13" / "fail2ban.log").read_bytes() == fail2ban_log(FIRST)
 
 
 def test_logs_are_matched_by_their_days_and_not_their_numbers(tmp_path, server):
@@ -168,16 +173,6 @@ def test_logs_are_matched_by_their_days_and_not_their_numbers(tmp_path, server):
     server.update({"fail2ban.log.2": fail2ban_log(SECOND), "fail2ban.log.3": fail2ban_log(FIRST)})
     assert collect.collect("server", tmp_path) == []
     assert (tmp_path / "2026-12-06_to_2026-12-13" / "fail2ban.log").read_bytes() == fail2ban_log(FIRST)
-
-
-def test_a_warning_is_given_again_if_the_run_was_cut_short(tmp_path, server, monkeypatch):
-    server["auth.log.1"], server["fail2ban.log.1"] = auth_log(FIRST) + key_login(FIRST + timedelta(days=1)), fail2ban_log(FIRST)
-    def killed(folder):
-        raise KeyboardInterrupt
-    with monkeypatch.context() as patch, pytest.raises(KeyboardInterrupt):
-        patch.setattr(collect, "work_out", killed)
-        collect.collect("server", tmp_path)
-    assert any("also logged in" in problem for problem in collect.collect("server", tmp_path))
 
 
 def test_two_copies_of_one_old_log_are_not_guessed_between(tmp_path, server):

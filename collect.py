@@ -33,7 +33,8 @@ SSH_OPTIONS = [
     "-o", "ClearAllForwardings=yes",
     "-o", "ConnectTimeout=20",
 ]
-REMOTE_COMMAND = "cd /var/log && tar -cf - auth.log.[1-9]* fail2ban.log.[1-9]*"
+# ls names only the files that exist, so one kind of log missing does not stop the other.
+REMOTE_COMMAND = "cd /var/log && tar -cf - $(ls auth.log.[1-9]* fail2ban.log.[1-9]* 2>/dev/null)"
 FETCH_SECONDS = 300
 
 OLD_LOG = re.compile(r"(auth\.log|fail2ban\.log)\.(\d{1,3})(\.gz)?")
@@ -113,7 +114,7 @@ def fail2ban_span(content: bytes) -> tuple[datetime, datetime] | None:
 def save_week(auth: bytes, fail2ban_logs: list[bytes], weeks: Path) -> str | None:
     """Save one week under its dates. Return its name if it is new, or None if it was already here.
 
-    auth.log is saved whatever state fail2ban's log is in: it shows who got in,
+    auth.log is saved whatever state fail2ban's log is in: it shows who logged in,
     and the server deletes it after four weeks.
     """
     with tempfile.TemporaryDirectory(dir=weeks) as incoming:
@@ -128,23 +129,18 @@ def save_week(auth: bytes, fail2ban_logs: list[bytes], weeks: Path) -> str | Non
         if saved.exists():
             if (saved / "auth.log").read_bytes() != auth:
                 raise CollectError(f"The auth.log already saved for {week} differs from the server's. Neither was changed.")
+            folder = saved
+        if not (folder / "fail2ban.log").exists():
+            for content in fail2ban_logs:
+                span = fail2ban_span(content)
+                if span and cover_same_days(log.first_time, log.last_time, *span):
+                    part = folder / "fail2ban.log.part"
+                    part.write_bytes(content)
+                    part.replace(folder / "fail2ban.log")
+        if folder == saved:
             return None
-        for content in fail2ban_logs:
-            span = fail2ban_span(content)
-            if span and cover_same_days(log.first_time, log.last_time, *span):
-                (folder / "fail2ban.log").write_bytes(content)
         folder.rename(saved)
         return week
-
-
-def attackers_that_logged_in(folder: Path, weeks: Path) -> list[str]:
-    """Addresses that logged in this week and attacked in any saved week."""
-    logins = {login.ip for login in read_auth_log(folder / "auth.log").logins}
-    attackers = set()
-    for week in week_folders(weeks):
-        if (week / "auth.log").exists():
-            attackers |= {attempt.ip for attempt in read_auth_log(week / "auth.log").attempts}
-    return sorted(logins & attackers)
 
 
 def work_out(folder: Path) -> None:
@@ -199,13 +195,6 @@ def collect(host: str, weeks: Path) -> list[str]:
         if (folder / "figures.json").exists():
             continue
         try:
-            # Checked first and printed at once, so nothing that goes wrong
-            # later in the run can hide it.
-            inside = attackers_that_logged_in(folder, weeks)
-            if inside:
-                warning = f"{folder.name}: an address that attacked also logged in: {', '.join(inside)}. Check it now."
-                print(warning, flush=True)
-                problems.append(warning)
             work_out(folder)
             print(f"Worked out {folder.name}")
         except (CollectError, OSError) as error:

@@ -24,7 +24,7 @@ REAL_USER_NO_KEY = re.compile(
 # Every kind of login, for the list of who got in. sshd logs
 # "Accepted key" and "Accepted certificate" as steps on the way to one.
 LOGIN = re.compile(SSHD + r"Accepted (?!key |certificate )")
-LOGIN_DETAILS = re.compile(SSHD + r"Accepted \S+ for (.*?) from (\S+) port")
+LOGIN_DETAILS = re.compile(SSHD + r"Accepted (\S+) for (.*?) from (\S+) port(?: \d+ \S+: \S+ (SHA256:\S+))?")
 LOGIN_KEY = re.compile(SSHD + r"Accepted publickey for ")
 LOGIN_PASSWORD = re.compile(SSHD + r"Accepted password for ")
 FAILED_PASSWORD = re.compile(SSHD + r"Failed password for ")
@@ -72,6 +72,8 @@ class Login(NamedTuple):
     time: datetime | None
     ip: str
     username: str
+    method: str  # sshd's word, such as "publickey" or "password"
+    key: str | None  # the key's fingerprint, when the line has one
 
 
 @dataclass
@@ -154,7 +156,7 @@ def read_auth_log(path: Path) -> AuthLog:
             if LOGIN.match(line):
                 details = LOGIN_DETAILS.match(line)
                 if details:
-                    log.logins.append(Login(time, details[2], details[1]))
+                    log.logins.append(Login(time, details[3], details[2], details[1], details[4]))
                 else:
                     log.unread_logins += 1
 

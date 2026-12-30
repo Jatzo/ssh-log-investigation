@@ -32,6 +32,7 @@ The Splunk dashboard and detection results are in [the Splunk export (PDF)](splu
 ```mermaid
 flowchart LR
     A[Ubuntu server<br>OpenSSH, fail2ban, UFW] -->|collect.py<br>every Sunday| B[auth.log<br>fail2ban.log]
+    B --> I[weekly.py<br>private report]
     B --> C[ssh_report.py, figures.py<br>Python]
     B --> D[Splunk Free<br>SPL searches]
     C --> E[figures.json]
@@ -82,7 +83,8 @@ The investigation also showed where my hardening falls short. That is in "What I
    It uses the same rules as my Splunk searches. On this week's logs the totals match Splunk, which I checked by hand. The script does not compare them itself, so new logs would need the same check. It also caught a mistake in this write-up. I had written that fail2ban never saw 265 addresses. The right number is 267: I had added up two groups and missed the two addresses that belonged to both.
 8. Wrote `infographic.py`, which draws the picture at the top of this page from the figures file. About a third of its numbers used to be typed in by hand. It refuses to draw if the figures show that an attacker got in, because the headline says nobody did.
 9. Added a test for this page. Every number in digits here, outside the code and log samples, must match the figures file or be on a short list of numbers that do not come from the logs, such as settings. A wrong number, an old one or a new one that nobody has listed fails the test.
-10. Wrote `collect.py`, which fetches the logs from the server over SSH. `schedule.ps1` runs it on my PC every Sunday. The server starts new logs each week and keeps the last four, so the first run brought back a month. Each week gets its own folder and its own figures file. I run it on my PC so that nothing new is installed on a server that is under attack.
+10. Wrote `collect.py`, which fetches the logs from the server over SSH. `schedule.ps1` sets my PC to do it every Sunday. The server starts new logs each week and keeps the last four, so the first run brought back a month. Each week gets its own folder and its own figures file. I run it on my PC so that nothing new is installed on a server that is under attack.
+11. Wrote `weekly.py`, which opens a report on my PC after each fetch. The first thing it answers is whether every login was mine. I give it a list of my own keys and addresses. A login has to match both or it gets a warning, so a stolen key shows up even if it works at the first try. A warning comes back every week until I mark that login as dealt with.
 
 These are the lines that matter. My hostname is replaced with `server`:
 
@@ -167,7 +169,16 @@ With no path it reads `auth.log` next to the script. The last section lists any 
 
 `python infographic.py` draws both versions of the infographic from `figures.json`. Run it after `figures.py`.
 
-`python collect.py server` fetches every finished week the server still holds and works out the figures for each. `server` is a host in your SSH config, so no address or username is in this repo. It needs a key that works without a prompt and an account in the server's `adm` group, which can read the logs without `sudo`. On Windows, `powershell -ExecutionPolicy Bypass -File schedule.ps1 server` makes it a weekly task. If a run fails, or an address that attacked has also logged in, the log opens in Notepad.
+`python collect.py server` fetches every finished week the server still holds and works out the figures for each. `server` is a host in your SSH config, so no address or username is in this repo. It needs a key that works without a prompt and an account in the server's `adm` group, which can read the logs without `sudo`.
+
+`python weekly.py server` does the same fetch, then writes `weeks/report.html` and opens it. With no server it rebuilds the report from the logs already there. List your own keys and addresses in `weeks/known.txt`, one to a line. `ssh-keygen -lf` prints a key's fingerprint:
+
+```
+SHA256:the-fingerprint  laptop
+198.51.100.7            home
+```
+
+On Windows, `powershell -ExecutionPolicy Bypass -File schedule.ps1 server` makes it a weekly task. If the run fails or there is something to check, its log opens in Notepad as well.
 
 The collected weeks are kept in `weeks/`, which is not in this repo. They do not change this page. The figures here come from the copy I took on 19 December. The collected log for that week runs on to the early hours of 20 December, so it holds 7,858 attempts.
 
@@ -181,11 +192,11 @@ The raw logs from my server are not in this repo: they hold my own address and u
 
 Most of this investigation was done by hand: I ran the script, rebuilt the counts in Splunk, matched the attacking addresses against fail2ban's bans and copied the figures into this page. I am automating it in stages, one at a time, so each step is tested before the next starts.
 
-**Stages 1 to 4 of 6 are done.**
+**Stages 1 to 5 of 6 are done.**
 
 - [x] **Stage 1, done.** **Flag lines the report cannot read.** The report lists every sshd line it has no pattern for, so a missed kind of attack shows up instead of going uncounted.
 - [x] **Stage 2, done.** **One command for every figure.** `figures.py` does the fail2ban matching, the 10-minute windows and both detections, then writes the figures to one file.
 - [x] **Stage 3, done.** **Check the page against that file.** `infographic.py` draws the infographic from the figures file. A test fails if a number in this README does not match it.
-- [x] **Stage 4, done.** **Collect the logs on a schedule.** A scheduled task on my PC runs `collect.py` every Sunday. It fetches each finished week, works out its figures and tells me if anything fails or an attacking address logs in.
-- [ ] **Stage 5.** **A weekly report.** Each week the pipeline writes a summary of the attacks, as a file or an email.
+- [x] **Stage 4, done.** **Collect the logs on a schedule.** A scheduled task on my PC runs every Sunday. It fetches each finished week, works out its figures and tells me if anything fails.
+- [x] **Stage 5, done.** **A weekly report.** `weekly.py` opens a page after each fetch with the attacks so far and any login I should check. It stays on my PC, because it can name my own address.
 - [ ] **Stage 6.** **A live SIEM, maybe.** Wazuh or Elastic, for alerts as attacks happen instead of once a week. Only if the weekly report shows it would be worth it.

@@ -4,7 +4,7 @@
 """
 import json
 import sys
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -86,16 +86,22 @@ def splunk_agrees(figures: dict[str, Any]) -> bool:
     }
 
 
-def date_range(figures: dict[str, Any]) -> str:
-    """The days the log covers, such as "13 to 19 December 2026"."""
-    first = datetime.fromisoformat(figures["logs"]["auth_first"])
-    last = datetime.fromisoformat(figures["logs"]["auth_last"])
+def days(first: date, last: date) -> str:
+    """Two dates as they would be said, such as "13 to 19 December 2026"."""
     end = f"{last.day} {last:%B %Y}"
-    if first.date() == last.date():
+    if first == last:
         return end
     if (first.year, first.month) == (last.year, last.month):
         return f"{first.day} to {end}"
+    if first.year == last.year:
+        return f"{first.day} {first:%B} to {end}"
     return f"{first.day} {first:%B %Y} to {end}"
+
+
+def date_range(figures: dict[str, Any]) -> str:
+    """The days the log covers."""
+    logs = figures["logs"]
+    return days(datetime.fromisoformat(logs["auth_first"]).date(), datetime.fromisoformat(logs["auth_last"]).date())
 
 
 def slow_attackers(figures: dict[str, Any]) -> list[dict[str, Any]]:
